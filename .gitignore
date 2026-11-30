@@ -234,3 +234,6 @@ models/*
 
 # Local SQLite database
 data/database/
+
+# Power BI generated exports
+data/exports/

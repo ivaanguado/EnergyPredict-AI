@@ -183,7 +183,7 @@ utilizando los mismos datos de entrada.
         compare = st.button(
             "Comparar modelos",
             type="primary",
-            use_container_width=True,
+            width="stretch",
             key="compare_models_button",
         )
 
@@ -372,7 +372,7 @@ Demanda prevista a las {target_date:%H:%M}
 
     st.plotly_chart(
         fig,
-        use_container_width=True,
+        width="stretch",
         config={"displayModeBar": False},
         key="comparison_chart",
     )
@@ -457,7 +457,7 @@ Demanda prevista a las {target_date:%H:%M}
 
     st.dataframe(
         display_table,
-        use_container_width=True,
+        width="stretch",
         hide_index=True,
         column_config={
             column: st.column_config.NumberColumn(

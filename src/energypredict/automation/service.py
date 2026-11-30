@@ -20,6 +20,9 @@ from energypredict.storage.service_repository import (
     mark_service_stopped,
 )
 
+from energypredict.exporting.powerbi_exporter import (
+    export_powerbi_data,
+)
 
 DEFAULT_INTERVAL = 300
 HEARTBEAT_INTERVAL = 15
@@ -83,6 +86,39 @@ def execute_cycle():
 
     return results, elapsed
 
+def export_powerbi_snapshot():
+    """Actualiza los archivos destinados a Power BI."""
+
+    try:
+
+        results = export_powerbi_data()
+
+        logger.info(
+            "Exportación Power BI completada."
+        )
+
+        for name, information in results["files"].items():
+
+            logger.info(
+                "Power BI | %s.csv | %s registros",
+                name,
+                information["rows"],
+            )
+
+        return True
+
+    except Exception as error:
+
+        logger.warning(
+            "No se pudo completar la exportación Power BI: %s",
+            type(error).__name__,
+        )
+
+        logger.warning(
+            "El servicio autónomo continuará funcionando."
+        )
+
+        return False
 
 def wait_with_heartbeat(wait_seconds):
     """Espera manteniendo actualizada la señal de actividad."""
@@ -156,6 +192,8 @@ def run_service(interval=DEFAULT_INTERVAL, once=False):
                     "Resultados del ciclo guardados."
                 )
 
+                export_powerbi_snapshot()
+
             except Exception as error:
                 logger.error(
                     "Error durante el ciclo: %s",
@@ -212,6 +250,8 @@ def run_service(interval=DEFAULT_INTERVAL, once=False):
                 logger.info(
                     "Estado de detención registrado."
                 )
+                
+                export_powerbi_snapshot()
 
             except Exception as error:
                 logger.error(

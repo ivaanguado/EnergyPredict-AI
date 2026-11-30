@@ -325,7 +325,7 @@ eléctrica real publicada por ENTSO-E.
 
             st.plotly_chart(
                 fig,
-                use_container_width=True,
+                width="stretch",
                 config={"displayModeBar": False},
                 key="performance_chart",
             )
@@ -348,7 +348,7 @@ eléctrica real publicada por ENTSO-E.
 
             st.dataframe(
                 comparison_table,
-                use_container_width=True,
+                width="stretch",
                 hide_index=True,
             )
 
@@ -422,7 +422,7 @@ eléctrica real publicada por ENTSO-E.
 
     st.dataframe(
         table,
-        use_container_width=True,
+        width="stretch",
         hide_index=True,
         column_config={
             column: st.column_config.NumberColumn(

@@ -65,27 +65,18 @@ st.markdown(
 # ============================================================
 
 ICONS = {
-    "energy": '<path d="m13 2-9 12h7l-1 8 10-12h-7l1-8z"/>',
-
-    "trend": '<path d="m3 17 6-6 4 4 8-8"/>'
-             '<path d="M15 7h6v6"/>',
-
-    "model": '<rect x="5" y="5" width="14" height="14" rx="2"/>'
-             '<path d="M9 9h6v6H9z M9 2v3 M15 2v3 '
-             'M9 19v3 M15 19v3 M2 9h3 M2 15h3 '
-             'M19 9h3 M19 15h3"/>',
-
-    "clock": '<circle cx="12" cy="12" r="9"/>'
-             '<path d="M12 7v5l3 2"/>',
+    "energy": "⚡",
+    "trend": "↗",
+    "model": "▦",
+    "clock": "◷",
 }
 
 
 def svg_icon(name):
     return (
-        '<svg width="22" height="22" viewBox="0 0 24 24" '
-        'fill="none" stroke="currentColor" stroke-width="1.7" '
-        'stroke-linecap="round" stroke-linejoin="round">'
-        f'{ICONS.get(name, "")}</svg>'
+        '<span style="font-size: 22px; line-height: 1;">'
+        f'{ICONS.get(name, "")}'
+        '</span>'
     )
 
 
@@ -247,7 +238,7 @@ with st.sidebar:
 
     refresh_data = st.button(
         "Actualizar datos de ENTSO-E",
-        use_container_width=True,
+        width="stretch",
     )
 
     if refresh_data:
@@ -359,7 +350,7 @@ with st.sidebar:
         generate = st.button(
             "Generar predicción",
             type="primary",
-            use_container_width=True,
+            width="stretch",
             disabled=(max_horizon <= 0),
         )
 
@@ -844,7 +835,7 @@ if section == "Predicción":
 
         st.plotly_chart(
             fig,
-            use_container_width=True,
+            width="stretch",
             config={
                 "displayModeBar": False,
             },
@@ -902,7 +893,7 @@ Detalle de las estimaciones generadas por el modelo.
 
         st.dataframe(
             table,
-            use_container_width=True,
+            width="stretch",
             hide_index=True,
             column_config={
                 "Demanda prevista (MW)": st.column_config.NumberColumn(
