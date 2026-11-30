@@ -1,214 +1,250 @@
 import pandas as pd
 import streamlit as st
-import traceback
 
-from predict import get_recent_history
-
-from energypredict.automation.scheduler import (
-    run_automatic_cycle,
+from energypredict.storage.service_repository import (
+    get_effective_service_status,
 )
 
+from energypredict.storage.history_repository import (
+    get_history_metadata,
+)
 
-UPDATE_INTERVAL = 300
+MONITOR_INTERVAL = 15
 
 
-@st.fragment(run_every=UPDATE_INTERVAL)
+STATUS_LABELS = {
+    "starting": "🟡 Iniciando servicio",
+    "running": "🔵 Procesando datos",
+    "waiting": "🟢 Servicio autónomo activo",
+    "error": "🔴 Error en el último ciclo",
+    "stopped": "⚪ Servicio detenido",
+    "unresponsive": "🔴 Servicio sin respuesta",
+}
+
+
+def format_local_datetime(value):
+
+    if value is None:
+        return "Sin registros"
+
+    timestamp = pd.Timestamp(value)
+
+    if timestamp.tzinfo is None:
+        timestamp = timestamp.tz_localize("UTC")
+
+    timestamp = timestamp.tz_convert(
+        "Europe/Madrid"
+    )
+
+    return timestamp.strftime(
+        "%d/%m/%Y · %H:%M:%S"
+    )
+
+
+def format_interval(seconds):
+
+    if seconds % 60 == 0:
+        return f"{seconds // 60} min"
+
+    return f"{seconds} s"
+
+
+@st.fragment(run_every=MONITOR_INTERVAL)
 def render_auto_update():
 
-    defaults = {
-        "auto_update_enabled": True,
-        "auto_update_last_run": None,
-        "auto_update_last_success": None,
-        "auto_update_status": "waiting",
-        "auto_update_evaluated": 0,
-        "auto_update_generated": 0,
-        "auto_update_skipped": 0,
-    }
+    st.markdown("**Servicio autónomo**")
 
-    for key, value in defaults.items():
+    try:
+        status = get_effective_service_status()
 
-        if key not in st.session_state:
-            st.session_state[key] = value
-
-    st.toggle(
-        "Actualización automática",
-        key="auto_update_enabled",
-    )
-
-    if not st.session_state.auto_update_enabled:
-
+    except Exception:
         st.caption(
-            "Actualización automática desactivada."
+            "🔴 No se pudo consultar el servicio."
         )
-
         return
 
-    now = pd.Timestamp.now(tz="UTC")
+    if status is None:
+        st.caption(
+            "⚪ Servicio no inicializado."
+        )
+        return
 
-    last_run = st.session_state.auto_update_last_run
+    # Detectar actualizaciones del histórico y del servicio
+    try:
 
-    should_update = (
-        last_run is None
-        or (now - last_run).total_seconds()
-        >= UPDATE_INTERVAL
+        metadata = get_history_metadata()
+
+        stored_snapshot = metadata["retrieved_at_utc"]
+
+        current_snapshot = st.session_state.get(
+            "history_snapshot_utc"
+        )
+
+        last_success = status["last_success_utc"]
+
+        previous_success = st.session_state.get(
+            "last_service_success_utc"
+        )
+
+        history_updated = (
+            stored_snapshot is not None
+            and stored_snapshot != current_snapshot
+        )
+
+        cycle_completed = (
+            last_success is not None
+            and last_success != previous_success
+        )
+
+    except Exception:
+
+        history_updated = False
+        cycle_completed = False
+
+    if history_updated or cycle_completed:
+
+        st.session_state.last_service_success_utc = (
+            last_success
+        )
+
+        st.rerun()
+
+    effective_status = status["effective_status"]
+
+    st.caption(
+        STATUS_LABELS.get(
+            effective_status,
+            "⚪ Estado desconocido",
+        )
     )
 
-    if should_update:
-
-        st.session_state.auto_update_last_run = now
-
-        try:
-
-            print("\n[AUTO] Iniciando ciclo automático", flush=True)
-
-            # 1. Consultar ENTSO-E
-            history = get_recent_history()
-
-            print("[AUTO] Histórico obtenido correctamente", flush=True)
-
-            # 2. Ejecutar evaluación y generación
-            print("[AUTO] Ejecutando scheduler...", flush=True)
-
-            results = run_automatic_cycle(
-                history=history
-            )
-
-            print("[AUTO] Scheduler completado", flush=True)
-
-            evaluation = results["evaluation"]
-            generation = results["generation"]
-
-            print(
-                f"[AUTO] Generadas: {generation['saved_predictions']}",
-                flush=True,
-            )
-
-            print(
-                f"[AUTO] Evaluadas: {evaluation['predictions_evaluated']}",
-                flush=True,
-            )
-
-            print(
-                f"[AUTO] Duplicados: {generation['skipped_predictions']}",
-                flush=True,
-            )
-
-            # 3. Actualizar datos de la sesión
-            st.session_state.recent_history = history
-
-            st.session_state.auto_update_evaluated = (
-                evaluation["predictions_evaluated"]
-            )
-
-            st.session_state.auto_update_generated = (
-                generation["saved_predictions"]
-            )
-
-            st.session_state.auto_update_skipped = (
-                generation["skipped_predictions"]
-            )
-
-            st.session_state.auto_update_last_success = (
-                pd.Timestamp.now(tz="UTC")
-            )
-
-            st.session_state.auto_update_status = "online"
-
-        except Exception as error:
-
-            print(
-                f"[AUTO] Error: {type(error).__name__}",
-                flush=True,
-            )
-
-            traceback.print_exc()
-
-            st.session_state.auto_update_status = "error"
-
-        else:
-            print(
-                "[AUTO] Estado actualizado correctamente",
-                flush=True,
-            )
-
-            print(
-                "[AUTO] Recargando dashboard...",
-                flush=True,
-            )
-
-            st.rerun()
-
-    # Estado del servicio
-    if st.session_state.auto_update_status == "online":
+    # Información contextual del estado
+    if effective_status == "starting":
 
         st.caption(
-            "🟢 Actualización automática activa"
+            "Preparando el primer ciclo."
         )
 
-    elif st.session_state.auto_update_status == "error":
+    elif effective_status == "running":
 
         st.caption(
-            "🔴 Error en la última actualización"
+            "Ejecutando el ciclo automático."
         )
+
+    elif effective_status == "error":
 
         st.caption(
             "Se conservan los últimos datos válidos. "
-            "Se reintentará en el siguiente ciclo."
+            "El servicio volverá a intentarlo."
         )
 
-    else:
+    elif effective_status == "unresponsive":
 
         st.caption(
-            "🟡 Esperando actualización"
+            "No se recibe el heartbeat del servicio. "
+            "Comprueba el proceso autónomo."
         )
 
-    # Último intento
-    last_run = st.session_state.auto_update_last_run
-
-    if last_run is not None:
-
-        local_time = last_run.tz_convert(
-            "Europe/Madrid"
-        )
+    elif effective_status == "stopped":
 
         st.caption(
-            f"Último intento: {local_time:%H:%M:%S}"
+            "La generación automática está detenida."
         )
 
-    # Última actualización correcta
-    last_success = (
-        st.session_state.auto_update_last_success
+    # Frecuencia del servicio
+    interval = format_interval(
+        status["interval_seconds"]
     )
 
-    if last_success is not None:
-
-        local_success = last_success.tz_convert(
-            "Europe/Madrid"
-        )
-
-        st.caption(
-            f"Último éxito: {local_success:%H:%M:%S}"
-        )
-
-    st.caption("Frecuencia: cada 5 minutos")
+    st.caption(
+        f"Frecuencia: cada {interval}"
+    )
 
     st.caption(
         "Generación: por ciclo horario"
     )
 
+    # Fechas de ejecución
+    st.caption(
+        "Último intento: "
+        + format_local_datetime(
+            status["last_attempt_utc"]
+        )
+    )
+
+    st.caption(
+        "Último éxito: "
+        + format_local_datetime(
+            status["last_success_utc"]
+        )
+    )
+
+    # Heartbeat
+    heartbeat_age = status[
+        "heartbeat_age_seconds"
+    ]
+
+    if (
+        heartbeat_age is not None
+        and effective_status != "stopped"
+    ):
+
+        st.caption(
+            f"Último heartbeat: hace "
+            f"{heartbeat_age:.0f} s"
+        )
+
+    # Ciclos ejecutados
+    st.caption(
+        f"Ciclos ejecutados: "
+        f"{status['cycle_count']}"
+    )
+
+    # Resultados del último ciclo correcto
     st.markdown("**Último ciclo correcto**")
 
-    st.caption(
-        "Predicciones generadas: "
-        f"{st.session_state.auto_update_generated}"
-    )
+    if status["last_success_utc"] is None:
 
-    st.caption(
-        "Predicciones evaluadas: "
-        f"{st.session_state.auto_update_evaluated}"
-    )
+        st.caption(
+            "Todavía no hay ciclos completados."
+        )
 
-    st.caption(
-        "Duplicados evitados: "
-        f"{st.session_state.auto_update_skipped}"
-    )
+    else:
+
+        st.caption(
+            "Observaciones procesadas: "
+            f"{status['observations_processed']}"
+        )
+
+        st.caption(
+            "Predicciones generadas: "
+            f"{status['predictions_generated']}"
+        )
+
+        st.caption(
+            "Predicciones evaluadas: "
+            f"{status['predictions_evaluated']}"
+        )
+
+        st.caption(
+            "Duplicados evitados: "
+            f"{status['duplicates_skipped']}"
+        )
+
+        duration = status[
+            "last_cycle_duration_seconds"
+        ]
+
+        if duration is not None:
+
+            st.caption(
+                f"Duración del ciclo: "
+                f"{duration:.2f} s"
+            )
+
+    # Último error registrado
+    if status["last_error"]:
+
+        st.caption(
+            f"Último error: {status['last_error']}"
+        )

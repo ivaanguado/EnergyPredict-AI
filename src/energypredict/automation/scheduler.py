@@ -15,6 +15,9 @@ from energypredict.evaluation.evaluator import (
     run_evaluation,
 )
 
+from energypredict.storage.history_repository import (
+    save_recent_history,
+)
 
 METHODS = [
     "recursive",
@@ -162,22 +165,25 @@ def generate_automatic_predictions(history):
 
 
 def run_automatic_cycle(history=None):
-    """Ejecuta un ciclo completo de actualización."""
 
+    # 1. Obtener el histórico reciente
     if history is None:
         history = get_recent_history()
 
+    # 2. Almacenar el histórico completo
+    history_saved = save_recent_history(history)
+
+    # 3. Evaluar las predicciones pendientes
     evaluation = run_evaluation(history)
 
-    generation = generate_automatic_predictions(
-        history
-    )
+    # 4. Generar nuevas predicciones
+    generation = generate_automatic_predictions(history)
 
     return {
+        "history_saved": history_saved,
         "evaluation": evaluation,
         "generation": generation,
     }
-
 
 if __name__ == "__main__":
 

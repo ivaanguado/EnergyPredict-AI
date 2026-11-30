@@ -1,15 +1,12 @@
 import sys
 from pathlib import Path
 from html import escape
-from energypredict.storage.prediction_repository import (
-    save_prediction,
-)
-from app.views.performance import render_performance
-from app.views.auto_update import render_auto_update
 
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
+
+
 
 
 # ============================================================
@@ -21,6 +18,18 @@ APP_DIR = Path(__file__).resolve().parent
 
 sys.path.insert(0, str(PROJECT_ROOT))
 sys.path.insert(0, str(PROJECT_ROOT / "src"))
+
+from energypredict.storage.prediction_repository import (
+    save_prediction,
+)
+
+from energypredict.storage.history_repository import (
+    load_recent_history as load_stored_history,
+    get_history_metadata,
+)
+
+from app.views.performance import render_performance
+from app.views.auto_update import render_auto_update
 
 from app.views.comparison import (
     render_comparison,
@@ -141,24 +150,71 @@ DEFAULT_STATE = {
     "executed_horizon": None,
     "prediction_error": False,
     "recent_history": None,
+    "history_snapshot_utc": None,
+    "history_source": None,
+    "last_service_success_utc": None,
 }
 
 for key, value in DEFAULT_STATE.items():
     if key not in st.session_state:
         st.session_state[key] = value
 
-# Descargar y almacenar los datos recientes
+# Consulta manual a ENTSO-E
 @st.cache_data(ttl=300, show_spinner=False)
 def load_recent_history():
     return get_recent_history()
 
 
+# Sincronización con el histórico del servicio autónomo
+def sync_stored_history():
+
+    metadata = get_history_metadata()
+
+    snapshot = metadata["retrieved_at_utc"]
+
+    if metadata["total_records"] == 0:
+        return False
+
+    if (
+        snapshot == st.session_state.history_snapshot_utc
+        and st.session_state.recent_history is not None
+    ):
+        return False
+
+    history = load_stored_history()
+
+    if history.empty:
+        return False
+
+    st.session_state.recent_history = history
+
+    st.session_state.history_snapshot_utc = snapshot
+
+    st.session_state.history_source = "service"
+
+    return True
+
+
+# Carga inicial y sincronización
+try:
+    sync_stored_history()
+
+except Exception:
+    pass
+
+
+# Consulta alternativa si todavía no existe histórico
 if st.session_state.recent_history is None:
+
     with st.spinner("Consultando datos de ENTSO-E..."):
+
         try:
             st.session_state.recent_history = (
                 load_recent_history()
             )
+
+            st.session_state.history_source = "api"
+
         except Exception:
             st.session_state.recent_history = None
 
@@ -195,7 +251,9 @@ with st.sidebar:
     )
 
     if refresh_data:
+
         with st.spinner("Actualizando datos..."):
+
             try:
                 load_recent_history.clear()
 
@@ -203,12 +261,27 @@ with st.sidebar:
                     load_recent_history()
                 )
 
+                st.session_state.history_source = "api"
+
             except Exception:
+
                 st.warning(
                     "No se pudieron actualizar los datos."
                 )
 
     recent_history = st.session_state.recent_history
+
+    if st.session_state.history_source == "service":
+
+        st.caption(
+            "Fuente del histórico: servicio autónomo"
+        )
+
+    elif st.session_state.history_source == "api":
+
+        st.caption(
+            "Fuente del histórico: consulta directa"
+        )
 
     if section == "Predicción":
         method = st.selectbox(
@@ -429,11 +502,41 @@ if section == "Predicción":
             or st.session_state.executed_horizon != horizon
         )
 
+        current_history = st.session_state.recent_history
+
+        history_changed = (
+            current_history is not None
+            and not current_history.empty
+            and current_history["datetime_utc"].max()
+            > result["last_observation"]
+        )
+
+        current_hour = pd.Timestamp.now(
+            tz="UTC"
+        ).floor("h")
+
+        expected_target = (
+            current_hour + pd.Timedelta(hours=horizon)
+            if horizon is not None
+            else None
+        )
+
+        target_changed = (
+            result["target_hour"] != expected_target
+        )
+
         if settings_changed:
             st.info(
                 "Has cambiado la configuración. "
                 "Pulsa «Generar predicción» para actualizar "
                 "los resultados mostrados."
+            )
+        elif history_changed or target_changed:
+
+            st.info(
+                "La predicción mostrada está desactualizada. "
+                "Pulsa «Generar predicción» para obtener "
+                "una nueva estimación."
             )
 
 

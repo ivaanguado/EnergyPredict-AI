@@ -70,6 +70,55 @@ def initialize_database():
                 demand_mw REAL NOT NULL,
                 retrieved_at_utc TEXT NOT NULL
             );
+
+            CREATE TABLE IF NOT EXISTS service_status (
+                id INTEGER PRIMARY KEY CHECK (id = 1),
+
+                status TEXT NOT NULL DEFAULT 'stopped',
+
+                started_at_utc TEXT,
+                stopped_at_utc TEXT,
+                last_attempt_utc TEXT,
+                last_success_utc TEXT,
+                heartbeat_utc TEXT,
+
+                interval_seconds INTEGER NOT NULL DEFAULT 300,
+                cycle_count INTEGER NOT NULL DEFAULT 0,
+
+                observations_processed INTEGER NOT NULL DEFAULT 0,
+                predictions_generated INTEGER NOT NULL DEFAULT 0,
+                predictions_evaluated INTEGER NOT NULL DEFAULT 0,
+                duplicates_skipped INTEGER NOT NULL DEFAULT 0,
+
+                last_cycle_duration_seconds REAL,
+                last_error TEXT,
+
+                CHECK (
+                    status IN (
+                        'starting',
+                        'running',
+                        'waiting',
+                        'error',
+                        'stopped'
+                    )
+                ),
+
+                CHECK (interval_seconds > 0),
+                CHECK (cycle_count >= 0)
+            );
+
+            INSERT OR IGNORE INTO service_status (id)
+            VALUES (1);
+
+            CREATE TABLE IF NOT EXISTS recent_history (
+                datetime_utc TEXT PRIMARY KEY,
+                demand_mw REAL NOT NULL,
+                contains_interpolation INTEGER NOT NULL,
+                retrieved_at_utc TEXT NOT NULL,
+
+                CHECK (demand_mw > 0),
+                CHECK (contains_interpolation IN (0, 1))
+            );
         """)
         # Migración: identificar el origen de las predicciones
         columns = {
