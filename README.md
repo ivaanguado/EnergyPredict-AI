@@ -1,2 +1,598 @@
-# EnergyPredict-AI
-AI-powered electricity demand forecasting and analytics platform using Machine Learning, Python and Power BI.
+
+# ⚡ EnergyPredict AI
+
+### Intelligent Electricity Demand Forecasting & Analytics Platform
+
+![Python](https://img.shields.io/badge/Python-3.14-3776AB?logo=python&logoColor=white)
+![Machine Learning](https://img.shields.io/badge/Machine%20Learning-Random%20Forest-F7931E)
+![Pandas](https://img.shields.io/badge/Pandas-Data%20Engineering-150458?logo=pandas)
+![Streamlit](https://img.shields.io/badge/Streamlit-Dashboard-FF4B4B?logo=streamlit&logoColor=white)
+![Power BI](https://img.shields.io/badge/Power%20BI-Analytics-F2C811?logo=powerbi&logoColor=black)
+![SQLite](https://img.shields.io/badge/SQLite-Database-003B57?logo=sqlite)
+![Status](https://img.shields.io/badge/Status-Active%20Development-brightgreen)
+
+---
+
+## 📌 Project Overview
+
+EnergyPredict AI is an end-to-end machine learning and business intelligence platform designed to forecast and analyze electricity demand in Spain using real-world energy data.
+
+The platform integrates automated data ingestion, time series processing, feature engineering, multi-horizon forecasting, persistent storage, model evaluation and interactive analytics.
+
+Its objective is to demonstrate how artificial intelligence and data engineering can be combined to build a practical energy intelligence system.
+
+### Key capabilities
+
+- Real-world electricity demand ingestion from the ENTSO-E Transparency Platform.
+- Automated data validation, transformation and quality monitoring.
+- Multi-horizon electricity demand forecasting from 1 to 6 hours ahead.
+- Three forecasting strategies based on Random Forest models.
+- Automatic prediction storage and evaluation.
+- Autonomous background service with fault tolerance.
+- Interactive Streamlit dashboards.
+- Automated CSV exports for Power BI.
+- Business intelligence reports for demand analysis and operational monitoring.
+
+---
+
+## 🏗️ System Architecture
+
+```mermaid
+flowchart TD
+    A["ENTSO-E Transparency Platform"] --> B["API Data Ingestion"]
+    B --> C["Data Validation and Processing"]
+    C --> D["Hourly Demand History"]
+    D --> E["Feature Engineering"]
+
+    E --> F["Recursive Forecasting"]
+    E --> G["Direct Forecasting"]
+    E --> H["Hybrid Forecasting"]
+
+    F --> I["Prediction Storage"]
+    G --> I
+    H --> I
+
+    D --> J["Observed Demand"]
+    J --> K["Automatic Evaluation"]
+    I --> K
+
+    I --> L[("SQLite Database")]
+    J --> L
+    K --> L
+    D --> L
+
+    L --> M["Streamlit Dashboard"]
+    L --> N["Automated CSV Export"]
+    N --> O["Power BI Analytics"]
+
+    P["Autonomous Python Service"] -.-> B
+    P -.-> K
+    P -.-> N
+
+    classDef source fill:#193245,stroke:#58A6FF,color:#ffffff
+    classDef model fill:#30274A,stroke:#A78BFA,color:#ffffff
+    classDef output fill:#253A24,stroke:#B4F75A,color:#ffffff
+
+    class A,B,C,D,E,J source
+    class F,G,H model
+    class M,N,O output
+```
+
+The autonomous service coordinates the ingestion, forecasting, evaluation, storage and export processes independently of the Streamlit interface.
+
+---
+
+## ⚙️ Data Engineering Pipeline
+
+### Data source
+
+The operational data source is the [ENTSO-E Transparency Platform](https://transparency.entsoe.eu/), which provides electricity system data across European countries.
+
+The project focuses on actual electricity demand in Spain.
+
+### Data processing
+
+The ingestion pipeline processes electricity demand observations through several stages:
+
+1. Retrieve XML data from the ENTSO-E API.
+2. Parse time series observations and timestamps.
+3. Validate timestamps, demand values and duplicate records.
+4. Identify missing observations.
+5. Apply controlled interpolation to eligible gaps.
+6. Discard incomplete final hourly observations.
+7. Aggregate quarter-hourly observations into hourly demand.
+8. Preserve data quality indicators.
+9. Store processed observations in SQLite.
+
+All internal timestamps are handled in UTC. The Streamlit interface converts timestamps to the Europe/Madrid time zone for presentation.
+
+Interpolated observations are identified explicitly and excluded from the actual demand values used for automatic prediction evaluation.
+
+---
+
+## 🧠 Machine Learning
+
+EnergyPredict AI uses Random Forest regression models trained on historical electricity demand data from 2024.
+
+The forecasting pipeline combines temporal features and historical demand information to estimate future electricity demand.
+
+### Forecasting strategies
+
+| Strategy | Description |
+|---|---|
+| Recursive | Generates sequential forecasts, using previous predictions as inputs for subsequent forecasting steps. |
+| Direct | Uses independent models trained for specific forecasting horizons. |
+| Hybrid | Combines recursive and direct forecasts according to the forecasting step. |
+
+The platform supports user-facing forecasting horizons of up to six hours.
+
+The available horizon is dynamically adjusted according to the age of the latest ENTSO-E observation and the supported forecasting steps of each method.
+
+### Model evaluation
+
+Predictions are stored and evaluated automatically once the corresponding actual demand becomes available.
+
+The evaluation system calculates:
+
+- Mean Absolute Error (MAE).
+- Root Mean Squared Error (RMSE).
+- Mean Absolute Percentage Error (MAPE).
+- Mean prediction bias.
+- Performance by forecasting method.
+- Performance by forecasting horizon.
+
+### Preliminary operational results
+
+The following results correspond to an initial operational evaluation containing 21 evaluated predictions.
+
+| Method | Evaluated predictions | MAE (MW) | RMSE (MW) | MAPE |
+|---|---:|---:|---:|---:|
+| Recursive | 9 | 1,759.01 | 1,988.22 | 5.01% |
+| Direct | 6 | 2,558.20 | 2,660.84 | 7.16% |
+| Hybrid | 6 | 2,552.05 | 2,655.96 | 7.14% |
+| **Overall** | **21** | **2,213.93** | **2,394.27** | **6.23%** |
+
+> These results represent an initial operational snapshot, not a definitive model benchmark. The sample size is limited, and forecasting methods may have different evaluation counts and horizons. A fair comparison requires matched forecasting conditions and a larger evaluation dataset.
+
+Performance metrics continue to evolve as new predictions are generated and evaluated.
+
+---
+
+## 🖥️ Streamlit Application
+
+The interactive web application provides three main analytical views.
+
+### Electricity Demand Forecasting
+
+- Historical electricity demand visualization.
+- Forecasting method selection.
+- Dynamic forecasting horizons.
+- Predicted demand and target timestamps.
+- Interactive time series charts.
+- Detailed hourly forecast results.
+
+![Streamlit Forecasting Dashboard](docs/images/streamlit_prediction.png)
+
+### Model Comparison
+
+Compare recursive, direct and hybrid forecasting strategies using the same input observations and target horizon.
+
+![Streamlit Model Comparison](docs/images/streamlit_comparison.png)
+
+### Model Performance
+
+Monitor evaluated predictions, pending predictions, error metrics and historical forecasting results.
+
+![Streamlit Model Performance](docs/images/streamlit_performance.png)
+
+---
+
+## 🤖 Autonomous Service
+
+The project includes an independent Python service that continuously manages the operational forecasting pipeline.
+
+By default, the service executes a cycle every five minutes.
+
+### Service responsibilities
+
+- Retrieve updated electricity demand observations.
+- Store the latest processed historical data.
+- Evaluate previously generated predictions.
+- Generate new multi-horizon forecasts.
+- Prevent duplicate automatic predictions.
+- Persist operational status.
+- Export updated datasets for Power BI.
+
+### Reliability mechanisms
+
+- Automatic retries for temporary API failures.
+- Request timeouts and controlled error handling.
+- Exclusive process locking.
+- Heartbeat-based service monitoring.
+- Graceful shutdown.
+- Persistent operational state in SQLite.
+- Export failure isolation.
+
+The autonomous service can operate without an active Streamlit browser session, provided that its Python process remains running.
+
+---
+
+## 📊 Power BI Analytics
+
+EnergyPredict AI includes an interactive Power BI report organized into four analytical pages.
+
+### 1. Executive Overview
+
+A high-level overview of forecasting performance and electricity demand.
+
+- Total and evaluated predictions.
+- Overall forecasting error.
+- Historical data quality.
+- Electricity demand evolution.
+- Prediction source distribution.
+
+![Executive Overview](docs/images/powerbi_overview.png)
+
+### 2. Model Performance
+
+Detailed analysis of forecasting accuracy.
+
+- MAE, RMSE and MAPE indicators.
+- Error comparison by forecasting strategy.
+- Performance by forecasting horizon.
+- Prediction bias.
+- Interactive method, horizon and source filters.
+
+![Model Performance](docs/images/powerbi_performance.png)
+
+### 3. Demand Analytics
+
+Exploratory analysis of electricity demand patterns.
+
+- Average, maximum and minimum demand.
+- Latest observed demand.
+- Hourly demand profiles.
+- Weekday and weekend comparison.
+- Day-of-week and hour-of-day demand heatmap.
+
+![Demand Analytics](docs/images/powerbi_demand.png)
+
+### 4. System Monitoring
+
+Operational monitoring of the autonomous forecasting service.
+
+- Latest exported service status.
+- Executed cycles.
+- Historical data quality.
+- Evaluated and pending predictions.
+- Last successful execution.
+- Processed observations.
+- Duplicate prevention statistics.
+
+![System Monitoring](docs/images/powerbi_monitoring.png)
+
+The Power BI report consumes automatically generated CSV files. Report data is updated through Power BI refresh operations and represents the latest imported snapshot.
+
+---
+
+## 🗄️ Data Storage
+
+SQLite provides persistent storage for the operational application.
+
+| Table | Purpose |
+|---|---|
+| `predictions` | Forecasts, forecasting methods, horizons and evaluation results. |
+| `observations` | Accumulated actual electricity demand observations. |
+| `recent_history` | Latest processed hourly demand history, including interpolation indicators. |
+| `service_status` | Operational state and statistics of the autonomous service. |
+
+The database is initialized automatically by the application.
+
+### Power BI exports
+
+The export pipeline generates four analytical datasets:
+
+```text
+data/exports/powerbi/
+├── predictions.csv
+├── observations.csv
+├── recent_history.csv
+└── service_status.csv
+```
+
+These datasets provide an integration layer between the Python application and Power BI.
+
+---
+
+## 🛠️ Technology Stack
+
+| Area | Technologies |
+|---|---|
+| Programming | Python |
+| Data engineering | Pandas, NumPy, Requests, XML processing |
+| Machine learning | Scikit-learn, Random Forest |
+| Model persistence | Joblib |
+| Data visualization | Plotly, Matplotlib, Seaborn |
+| Web application | Streamlit, CSS |
+| Database | SQLite |
+| Automation | Python, Logging, FileLock |
+| Business intelligence | Power BI, Power Query, DAX |
+| Testing | Unittest |
+| Version control | Git, GitHub |
+| External data | ENTSO-E Transparency Platform |
+
+---
+
+## 📁 Repository Structure
+
+```text
+EnergyPredict-AI/
+│
+├── app/
+│   ├── dashboard.py
+│   ├── styles/
+│   │   └── main.css
+│   └── views/
+│       ├── auto_update.py
+│       ├── comparison.py
+│       └── performance.py
+│
+├── src/
+│   └── energypredict/
+│       ├── automation/
+│       ├── evaluation/
+│       ├── exporting/
+│       ├── features/
+│       ├── ingestion/
+│       ├── prediction/
+│       ├── processing/
+│       ├── storage/
+│       └── training/
+│
+├── powerbi/
+│   ├── EnergyPredict_AI.pbix
+│   └── EnergyPredict_Theme.json
+│
+├── tests/
+│   ├── test_entsoe_client.py
+│   ├── test_forecast_consistency.py
+│   └── test_metrics.py
+│
+├── docs/
+│   └── images/
+│
+├── predict.py
+├── requirements.txt
+├── .gitignore
+└── README.md
+```
+
+Runtime databases, exported datasets, environment variables and trained model artifacts are maintained separately from the version-controlled source code.
+
+---
+
+## 🚀 Installation and Configuration
+
+### Prerequisites
+
+- Python 3.14, as used in the development environment.
+- Git.
+- An ENTSO-E API access token.
+- Compatible trained model artifacts.
+- Power BI Desktop for the business intelligence reports.
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/ivaanguado/EnergyPredict-AI.git
+cd EnergyPredict-AI
+```
+
+### 2. Create a virtual environment
+
+```bash
+python -m venv .venv
+```
+
+Activate the environment on Windows CMD:
+
+```cmd
+.venv\Scripts\activate
+```
+
+### 3. Install dependencies
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+### 4. Configure API access
+
+Create a `.env` file in the project root:
+
+```env
+ENTSOE_API_TOKEN=your_api_token_here
+```
+
+Never commit the API token or the `.env` file to version control.
+
+### 5. Configure the Python source path
+
+On Windows CMD:
+
+```cmd
+set PYTHONPATH=src
+```
+
+This configuration must be applied in each new terminal session used to run the command-line application.
+
+### 6. Prepare trained models
+
+The forecasting application expects the following model artifacts:
+
+```text
+models/
+├── random_forest_v1.joblib
+└── direct_final/
+    ├── random_forest_h1.joblib
+    ├── random_forest_h2.joblib
+    ├── random_forest_h3.joblib
+    ├── random_forest_h4.joblib
+    ├── random_forest_h5.joblib
+    └── random_forest_h6.joblib
+```
+
+The trained models are not currently distributed through the Git repository.
+
+Training and evaluation modules are available in the source code. A reproducible model preparation and distribution workflow is pending.
+
+The forecasting functionality requires these artifacts before execution.
+
+---
+
+## ▶️ Running the Application
+
+### Start the autonomous service
+
+```bash
+python -m energypredict.automation.service
+```
+
+Execute a single operational cycle:
+
+```bash
+python -m energypredict.automation.service --once
+```
+
+Execute with a custom interval, expressed in seconds:
+
+```bash
+python -m energypredict.automation.service --interval 300
+```
+
+### Start the Streamlit dashboard
+
+In a separate terminal:
+
+```bash
+python -m streamlit run app/dashboard.py
+```
+
+Open the application in your browser:
+
+```text
+http://localhost:8501
+```
+
+### Run command-line predictions
+
+```bash
+python predict.py --method recursive
+```
+
+```bash
+python predict.py --method direct
+```
+
+```bash
+python predict.py --method hybrid
+```
+
+### Generate Power BI datasets manually
+
+```bash
+python -m energypredict.exporting.powerbi_exporter
+```
+
+### Open the Power BI report
+
+1. Generate the required CSV datasets.
+2. Open `powerbi/EnergyPredict_AI.pbix`.
+3. Configure the data source paths for your local environment if necessary.
+4. Refresh the report using Power BI Desktop.
+
+---
+
+## 🧪 Testing and Validation
+
+The project includes automated tests for:
+
+- API request handling.
+- Retry mechanisms.
+- Temporary server failures.
+- Request timeouts.
+- API token protection.
+- Forecast consistency.
+- Evaluation metric calculations.
+
+Run the test suite:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+The forecast consistency tests require access to ENTSO-E and the trained model artifacts.
+
+The project has also been manually validated through an end-to-end integration test covering data ingestion, prediction generation, SQLite persistence, automated CSV exports and Power BI refresh operations.
+
+---
+
+## ⚠️ Current Limitations
+
+- Forecast availability depends on the freshness of ENTSO-E observations.
+- Models are trained on historical electricity demand data and may be affected by changing demand patterns.
+- Operational evaluation samples are still limited.
+- The current forecasting pipeline does not incorporate external weather forecasts.
+- Power BI requires a data refresh to display updated CSV contents.
+- Continuous service operation requires an active execution environment.
+- Trained model distribution and public deployment are pending.
+
+---
+
+## 🔮 Future Improvements
+
+Potential extensions include:
+
+- Weather-aware electricity demand forecasting.
+- Additional machine learning and deep learning models.
+- Automated model retraining.
+- Model drift detection.
+- Prediction uncertainty intervals.
+- Cloud deployment and continuous service execution.
+- Extended historical backtesting.
+- Multi-country electricity demand forecasting.
+- Reproducible model artifact distribution.
+
+---
+
+## 🎯 Project Objectives and Skills
+
+EnergyPredict AI was developed as a portfolio project to demonstrate practical skills across the complete data and machine learning lifecycle.
+
+The project combines:
+
+- Data engineering and ETL pipelines.
+- REST API integration.
+- Time series analysis.
+- Feature engineering.
+- Machine learning development.
+- Forecasting strategy evaluation.
+- Database design.
+- Operational automation.
+- Interactive application development.
+- Business intelligence and analytical reporting.
+- Software testing and version control.
+
+---
+
+## 👨‍💻 Author
+
+**Iván Aguado Fraile**
+
+Software Development | Artificial Intelligence | Big Data
+
+[GitHub](https://github.com/ivaanguado)
+
+---
+
+*EnergyPredict AI — From raw electricity data to actionable energy intelligence.*
