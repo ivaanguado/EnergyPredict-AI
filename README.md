@@ -484,19 +484,20 @@ Execute with a custom interval, expressed in seconds:
 python -m energypredict.automation.service --interval 300
 ```
 
+
 ### Start the Streamlit dashboard
 
-In a separate terminal:
+In a separate terminal, activate the virtual environment and configure the Python source path before launching the application:
 
-```bash
+```cmd
+.venv\Scripts\activate
+set PYTHONPATH=src
 python -m streamlit run app/dashboard.py
 ```
 
 Open the application in your browser:
 
-```text
-http://localhost:8501
-```
+[http://localhost:8501](http://localhost:8501)
 
 ### Run command-line predictions
 
