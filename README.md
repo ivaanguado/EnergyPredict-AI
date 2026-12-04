@@ -426,9 +426,16 @@ set PYTHONPATH=src
 
 This configuration must be applied in each new terminal session used to run the command-line application.
 
+
 ### 6. Prepare trained models
 
-The forecasting application expects the following model artifacts:
+Pre-trained Random Forest models are available through the official GitHub Releases.
+
+**[Download EnergyPredict AI Models v1.0.0](https://github.com/ivaanguado/EnergyPredict-AI/releases/download/models-v1.0.0/EnergyPredict_Models_v1.zip)**
+
+The archive includes seven trained models and has a compressed size of approximately 60 MiB.
+
+Download and extract the ZIP archive into the repository root, preserving the following directory structure:
 
 ```text
 models/
@@ -442,11 +449,18 @@ models/
     └── random_forest_h6.joblib
 ```
 
-The trained models are not currently distributed through the Git repository.
+Alternatively, download and extract the models using Windows CMD:
 
-Training and evaluation modules are available in the source code. A reproducible model preparation and distribution workflow is pending.
+```cmd
+curl.exe -fL "https://github.com/ivaanguado/EnergyPredict-AI/releases/download/models-v1.0.0/EnergyPredict_Models_v1.zip" -o EnergyPredict_Models_v1.zip
+python -m zipfile -t EnergyPredict_Models_v1.zip
+python -m zipfile -e EnergyPredict_Models_v1.zip .
+del EnergyPredict_Models_v1.zip
+```
 
-The forecasting functionality requires these artifacts before execution.
+The models were trained using Spanish electricity demand data from 2024.
+
+No additional model training is required to run the forecasting application.
 
 ---
 
@@ -545,7 +559,7 @@ The project has also been manually validated through an end-to-end integration t
 - The current forecasting pipeline does not incorporate external weather forecasts.
 - Power BI requires a data refresh to display updated CSV contents.
 - Continuous service operation requires an active execution environment.
-- Trained model distribution and public deployment are pending.
+- Public application deployment is pending.
 
 ---
 
@@ -561,7 +575,7 @@ Potential extensions include:
 - Cloud deployment and continuous service execution.
 - Extended historical backtesting.
 - Multi-country electricity demand forecasting.
-- Reproducible model artifact distribution.
+- Fully reproducible model training pipeline.
 
 ---
 
