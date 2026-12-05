@@ -320,6 +320,7 @@ These datasets provide an integration layer between the Python application and P
 | Testing | Unittest |
 | Version control | Git, GitHub |
 | External data | ENTSO-E Transparency Platform |
+| Containerization | Docker, Docker Compose |
 
 ---
 
@@ -525,6 +526,71 @@ python -m energypredict.exporting.powerbi_exporter
 2. Open `powerbi/EnergyPredict_AI.pbix`.
 3. Configure the data source paths for your local environment if necessary.
 4. Refresh the report using Power BI Desktop.
+
+---
+
+
+## 🐳 Docker Deployment
+
+EnergyPredict AI supports containerized execution using Docker and Docker Compose.
+
+### Container architecture
+
+- **Initialize:** prepares the SQLite database before starting the application.
+- **Dashboard:** runs the interactive Streamlit application.
+- **Worker:** executes the autonomous forecasting and evaluation service.
+- **Persistent volume:** stores SQLite data and Power BI exports across container restarts and recreations.
+- **Read-only model mount:** provides access to the pre-trained Random Forest models.
+
+### Prerequisites
+
+- Docker and Docker Compose.
+- Pre-trained models extracted into the `models/` directory.
+- A configured `.env` file containing the ENTSO-E API token.
+
+### Start the platform
+
+```bash
+docker compose up -d --build
+```
+
+Open the dashboard at:
+
+[http://localhost:8501](http://localhost:8501)
+
+### Monitor container status
+
+```bash
+docker compose ps -a
+```
+
+### Monitor the autonomous service
+
+```bash
+docker compose logs -f worker
+```
+
+### Run automated tests
+
+```bash
+docker compose exec dashboard python -m unittest discover -s tests -v
+```
+
+### Stop the platform
+
+```bash
+docker compose down
+```
+
+The persistent volume preserves the database when containers are removed and recreated.
+
+> Avoid using `docker compose down -v` unless you intentionally want to delete the stored operational data.
+
+### Cross-platform validation
+
+The application has been successfully tested on Windows and Linux (AMD64) using Docker.
+
+All 13 automated tests passed in both environments. Container recreation and database persistence have also been validated.
 
 ---
 
