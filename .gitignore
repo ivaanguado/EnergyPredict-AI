@@ -237,3 +237,5 @@ data/database/
 
 # Power BI generated exports
 data/exports/
+
+.venv-prod/
