@@ -1,0 +1,37 @@
+name: energypredict-ai
+
+x-common: &common
+  image: energypredict-ai:local
+  build:
+    context: .
+  env_file:
+    - .env
+  volumes:
+    - energypredict-data:/app/data
+    - ./models:/app/models:ro
+
+services:
+  initialize:
+    <<: *common
+    command: ["python", "-m", "energypredict.storage.database"]
+    restart: "no"
+
+  dashboard:
+    <<: *common
+    ports:
+      - "127.0.0.1:8501:8501"
+    depends_on:
+      initialize:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  worker:
+    <<: *common
+    command: ["python", "-m", "energypredict.automation.service", "--interval", "300"]
+    depends_on:
+      initialize:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+volumes:
+  energypredict-data:
