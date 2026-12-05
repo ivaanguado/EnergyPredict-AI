@@ -9,7 +9,7 @@
 ![Streamlit](https://img.shields.io/badge/Streamlit-Dashboard-FF4B4B?logo=streamlit&logoColor=white)
 ![Power BI](https://img.shields.io/badge/Power%20BI-Analytics-F2C811?logo=powerbi&logoColor=black)
 ![SQLite](https://img.shields.io/badge/SQLite-Database-003B57?logo=sqlite)
-![Status](https://img.shields.io/badge/Status-Active%20Development-brightgreen)
+![Status](https://img.shields.io/badge/Status-v1.0.0-brightgreen)
 
 ---
 
@@ -594,6 +594,7 @@ All 13 automated tests passed in both environments. Container recreation and dat
 
 ---
 
+
 ## 🧪 Testing and Validation
 
 The project includes automated tests for:
@@ -606,17 +607,58 @@ The project includes automated tests for:
 - Forecast consistency.
 - Evaluation metric calculations.
 
-Run the test suite:
+### Running the automated tests
+
+Run the test suite locally:
 
 ```bash
 python -m unittest discover -s tests -v
 ```
 
+Alternatively, run the tests inside the Docker environment:
+
+```bash
+docker compose exec dashboard python -m unittest discover -s tests -v
+```
+
 The forecast consistency tests require access to ENTSO-E and the trained model artifacts.
+
+### End-to-End Integration Validation
 
 The project has also been manually validated through an end-to-end integration test covering data ingestion, prediction generation, SQLite persistence, automated CSV exports and Power BI refresh operations.
 
+### Clean Installation Validation
+
+The project has been successfully rebuilt from a fresh GitHub clone using the published pre-trained model artifacts and Docker Compose.
+
+Validation completed on December 5, 2026:
+
+- Successful repository cloning.
+- Successful download and integrity verification of the seven pre-trained models.
+- Successful Docker image build without cache.
+- Independent SQLite database initialization.
+- Successful ENTSO-E API integration.
+- Successful recursive, direct and hybrid forecasting.
+- Automatic Power BI dataset exports.
+- Persistent storage validated across container recreations.
+- All 13 automated tests passed.
+
+### Validation Results
+
+| Validation | Result |
+|---|---|
+| Windows development environment | ✅ Passed |
+| Windows production environment | ✅ Passed |
+| Linux Docker environment (AMD64) | ✅ Passed |
+| Clean installation from GitHub | ✅ Passed |
+| Automated test suite | ✅ 13/13 passed |
+| Database persistence | ✅ Passed |
+| Power BI integration | ✅ Passed |
+
+These results demonstrate that EnergyPredict AI can be installed and executed independently of the original development environment, provided that valid ENTSO-E API credentials are available.
+
 ---
+
 
 ## ⚠️ Current Limitations
 
@@ -626,7 +668,7 @@ The project has also been manually validated through an end-to-end integration t
 - The current forecasting pipeline does not incorporate external weather forecasts.
 - Power BI requires a data refresh to display updated CSV contents.
 - Continuous service operation requires an active execution environment.
-- Public application deployment is pending.
+- Public cloud deployment is currently deferred due to free-tier infrastructure availability. The application is fully containerized and ready for local Docker deployment.
 
 ---
 
