@@ -1,0 +1,49 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "energypredict"
+version = "1.1.0.dev0"
+description = "Hourly electricity demand forecasting for Spain with ENTSO-E data, Random Forests, SQLite, Streamlit and Power BI."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+authors = [{ name = "Iván Aguado Fraile" }]
+# Runtime dependencies; exact pins for reproducible deployments live in
+# requirements-prod.txt (Docker) and requirements.txt (full dev environment).
+dependencies = [
+    "numpy>=2.0",
+    "pandas>=2.2",
+    "scipy>=1.13",
+    "pyarrow>=15",
+    "tzdata",
+    "scikit-learn>=1.5",
+    "joblib>=1.4",
+    "requests>=2.31",
+    "python-dotenv>=1.0",
+    "streamlit>=1.40",
+    "plotly>=5.20",
+    "filelock>=3.13",
+]
+
+[project.optional-dependencies]
+dev = ["ruff>=0.6"]
+notebooks = ["jupyterlab", "matplotlib", "seaborn"]
+
+[project.scripts]
+energypredict-service = "energypredict.automation.service:main"
+
+[project.urls]
+Repository = "https://github.com/ivaanguado/EnergyPredict-AI"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 88
+target-version = "py311"
+extend-exclude = ["legacy", "notebooks"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]

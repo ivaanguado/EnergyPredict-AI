@@ -16,7 +16,7 @@ from energypredict.training.multihorizon_dataset import (
 )
 
 
-PROJECT_ROOT = Path(__file__).resolve().parents[3]
+from energypredict.paths import PROJECT_ROOT
 
 DATA_PATH = (
     PROJECT_ROOT

@@ -5,19 +5,19 @@ from pathlib import Path
 
 import pandas as pd
 
-from src.energypredict.ingestion.ree_client import get_demand_data
-from src.energypredict.processing.transform import (
+from ree_client import get_demand_data
+from transform import (
     demand_to_dataframe,
     aggregate_hourly,
 )
-from src.energypredict.processing.storage import save_parquet
+from storage import save_parquet
 
 
 START_DATE = date(2024, 1, 1)
 END_DATE = date(2024, 1, 14)  # Primero probamos dos semanas
 
 BATCH_DAYS = 7
-OUTPUT_DIR = Path("data/processed/batches")
+OUTPUT_DIR = Path(__file__).resolve().parents[2] / "data/processed/batches"
 TIMEZONE = "Europe/Madrid"
 
 

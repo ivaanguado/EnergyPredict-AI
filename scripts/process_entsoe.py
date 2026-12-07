@@ -2,8 +2,9 @@
 from pathlib import Path
 import pandas as pd
 
-RAW_DIR = Path("data/raw/entsoe_2024")
-OUTPUT = Path("data/processed/demand_spain_2024.parquet")
+ROOT = Path(__file__).resolve().parents[1]
+RAW_DIR = ROOT / "data/raw/entsoe_2024"
+OUTPUT = ROOT / "data/processed/demand_spain_2024.parquet"
 
 SPAIN_CODE = "10YES-REE------0"
 

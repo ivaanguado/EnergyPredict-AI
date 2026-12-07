@@ -1,7 +1,7 @@
 
 import pandas as pd
 
-from src.energypredict.ingestion.esios_client import (
+from esios_client import (
     get_esios_demand,
 )
 

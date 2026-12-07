@@ -16,7 +16,7 @@ from energypredict.prediction.hybrid_forecast import (
 )
 
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 
 DATA_PATH = (
     ROOT / "data/processed/demand_spain_october_2026.parquet"

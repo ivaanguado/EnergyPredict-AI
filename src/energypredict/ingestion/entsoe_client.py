@@ -8,7 +8,7 @@ import requests
 from dotenv import load_dotenv
 
 
-PROJECT_ROOT = Path(__file__).resolve().parents[3]
+from energypredict.paths import PROJECT_ROOT
 ENV_PATH = PROJECT_ROOT / ".env"
 
 BASE_URL = "https://web-api.tp.entsoe.eu/api"

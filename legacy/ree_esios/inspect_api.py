@@ -1,7 +1,7 @@
 
 import json
 
-from src.energypredict.ingestion.ree_client import get_demand_data
+from ree_client import get_demand_data
 
 
 def main():

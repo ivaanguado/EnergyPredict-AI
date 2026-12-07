@@ -156,6 +156,7 @@ The following results correspond to an initial operational evaluation containing
 
 Performance metrics continue to evolve as new predictions are generated and evaluated.
 
+
 ---
 
 ## 🖥️ Streamlit Application
@@ -355,15 +356,21 @@ EnergyPredict-AI/
 │   └── EnergyPredict_Theme.json
 │
 ├── tests/
+│   ├── synthetic.py              # offline fixtures (synthetic data, small models)
 │   ├── test_entsoe_client.py
 │   ├── test_forecast_consistency.py
 │   └── test_metrics.py
 │
+├── scripts/                      # offline ENTSO-E experiments
+├── legacy/                       # abandoned REE / ESIOS ingestion
+├── .github/workflows/ci.yml
 ├── docs/
 │   └── images/
 │
 ├── predict.py
+├── pyproject.toml
 ├── requirements.txt
+├── requirements-prod.txt
 ├── .gitignore
 └── README.md
 ```
@@ -417,7 +424,17 @@ ENTSOE_API_TOKEN=your_api_token_here
 
 Never commit the API token or the `.env` file to version control.
 
-### 5. Configure the Python source path
+### 5. Install the package (recommended)
+
+```cmd
+pip install -e . --no-deps
+```
+
+This makes `energypredict` importable from anywhere and adds the `energypredict-service` command. The manual `PYTHONPATH` setup below remains valid.
+
+Runtime files (`.env`, `data/`, `models/`) are resolved from the repository root in a source checkout, editable install or Docker. With a regular (non-editable) installation they are resolved from the current working directory, or from `ENERGYPREDICT_HOME` if that variable is set.
+
+### 5b. Configure the Python source path
 
 On Windows CMD:
 
@@ -621,7 +638,14 @@ Alternatively, run the tests inside the Docker environment:
 docker compose exec dashboard python -m unittest discover -s tests -v
 ```
 
-The forecast consistency tests require access to ENTSO-E and the trained model artifacts.
+The default suite is fully offline: it uses synthetic demand data and small models trained on the fly, so it needs no network, API token or published models. GitHub Actions runs it on every push and pull request, and also builds the Docker image.
+
+Live tests against ENTSO-E and the published models are opt-in:
+
+```cmd
+set ENERGYPREDICT_LIVE_TESTS=1
+python -m unittest discover -s tests -v
+```
 
 ### End-to-End Integration Validation
 

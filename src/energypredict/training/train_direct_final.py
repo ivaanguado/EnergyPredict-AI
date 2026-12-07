@@ -12,7 +12,7 @@ from energypredict.training.multihorizon_dataset import (
 )
 
 
-ROOT = Path(__file__).resolve().parents[3]
+from energypredict.paths import PROJECT_ROOT as ROOT
 
 DATA_PATH = (
     ROOT / "data/processed/features_spain_2024.parquet"

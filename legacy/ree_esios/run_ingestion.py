@@ -1,11 +1,11 @@
 
-from src.energypredict.ingestion.ree_client import get_demand_data
-from src.energypredict.processing.transform import (
+from ree_client import get_demand_data
+from transform import (
     demand_to_dataframe,
     aggregate_hourly,
 )
-from src.energypredict.processing.validation import validate_demand
-from src.energypredict.processing.storage import save_parquet
+from validation import validate_demand
+from storage import save_parquet
 
 
 def main():

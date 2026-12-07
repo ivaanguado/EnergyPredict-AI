@@ -17,3 +17,6 @@ powerbi/
 docs/
 *.zip
 *.log
+legacy/
+scripts/
+reports/
