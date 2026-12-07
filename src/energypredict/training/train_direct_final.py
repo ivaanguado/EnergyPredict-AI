@@ -1,18 +1,14 @@
 
-from pathlib import Path
 
 import joblib
 import pandas as pd
-
 from sklearn.ensemble import RandomForestRegressor
 
+from energypredict.paths import PROJECT_ROOT as ROOT
 from energypredict.training.multihorizon_dataset import (
     build_multihorizon_dataset,
     get_horizon_features,
 )
-
-
-from energypredict.paths import PROJECT_ROOT as ROOT
 
 DATA_PATH = (
     ROOT / "data/processed/features_spain_2024.parquet"

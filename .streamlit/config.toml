@@ -1,10 +1,20 @@
 [theme]
 base = "dark"
-primaryColor = "#b4f75a"
-backgroundColor = "#080d14"
-secondaryBackgroundColor = "#111923"
-textColor = "#f0f5f8"
-font = "sans serif"
+primaryColor = "#3ddc97"
+backgroundColor = "#0a0e16"
+secondaryBackgroundColor = "#161e2d"
+textColor = "#e7ebf2"
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap, sans-serif"
+baseRadius = "0.625rem"
+borderColor = "#222b3b"
+showWidgetBorder = true
+
+[theme.sidebar]
+backgroundColor = "#0d121c"
+secondaryBackgroundColor = "#161e2d"
 
 [client]
 toolbarMode = "minimal"
+
+[browser]
+gatherUsageStats = false

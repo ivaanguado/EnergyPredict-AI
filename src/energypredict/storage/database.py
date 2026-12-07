@@ -1,6 +1,4 @@
 import sqlite3
-from pathlib import Path
-
 
 from energypredict.paths import PROJECT_ROOT
 

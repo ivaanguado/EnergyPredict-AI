@@ -2,16 +2,17 @@ import unittest
 
 import numpy as np
 import pandas as pd
+from synthetic import make_history, make_models
 
 from energypredict.evaluation.baselines import seasonal_persistence
 from energypredict.evaluation.benchmark import (
     METHODS,
+    combine_hybrid,
     coverage_summary,
-    newey_west_variance,
     diebold_mariano,
     forecast_direct_batch,
     forecast_recursive_batch,
-    combine_hybrid,
+    newey_west_variance,
     run_benchmark,
     select_origins,
     summarize,
@@ -20,7 +21,6 @@ from energypredict.evaluation.benchmark import (
 from energypredict.prediction.direct_forecast import forecast_direct
 from energypredict.prediction.hybrid_forecast import forecast_hybrid
 from energypredict.prediction.recursive_forecast import forecast_recursive
-from synthetic import make_history, make_models
 
 END = pd.Timestamp("2025-03-31 23:00", tz="UTC")
 

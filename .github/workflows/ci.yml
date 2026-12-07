@@ -26,6 +26,12 @@ jobs:
           pip install -r requirements-prod.txt
           pip install -e . --no-deps
 
+      - name: Lint (Ruff)
+        run: |
+          pip install ruff==0.17.6
+          ruff check .
+          ruff format --check app
+
       # Offline suite: live ENTSO-E tests are skipped unless
       # ENERGYPREDICT_LIVE_TESTS=1, so no token or models are needed.
       - name: Run tests

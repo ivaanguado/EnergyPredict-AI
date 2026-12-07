@@ -2,26 +2,23 @@ import argparse
 import logging
 import time
 
-from energypredict.automation.service_lock import (
-    acquire_service_lock,
-    ServiceAlreadyRunningError,
-)
-
 from energypredict.automation.scheduler import (
     run_automatic_cycle,
 )
-
-from energypredict.storage.service_repository import (
-    mark_service_started,
-    mark_cycle_started,
-    mark_cycle_success,
-    mark_cycle_error,
-    update_heartbeat,
-    mark_service_stopped,
+from energypredict.automation.service_lock import (
+    ServiceAlreadyRunningError,
+    acquire_service_lock,
 )
-
 from energypredict.exporting.powerbi_exporter import (
     export_powerbi_data,
+)
+from energypredict.storage.service_repository import (
+    mark_cycle_error,
+    mark_cycle_started,
+    mark_cycle_success,
+    mark_service_started,
+    mark_service_stopped,
+    update_heartbeat,
 )
 
 DEFAULT_INTERVAL = 300
@@ -250,7 +247,7 @@ def run_service(interval=DEFAULT_INTERVAL, once=False):
                 logger.info(
                     "Estado de detención registrado."
                 )
-                
+
                 export_powerbi_snapshot()
 
             except Exception as error:

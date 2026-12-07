@@ -14,6 +14,7 @@ COPY src/ src/
 COPY app/ app/
 COPY tests/ tests/
 COPY .streamlit/ .streamlit/
+COPY reports/ reports/
 COPY predict.py .
 
 RUN mkdir -p /app/data /app/models

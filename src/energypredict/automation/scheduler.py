@@ -1,22 +1,19 @@
 import pandas as pd
 
-from predict import (
-    get_recent_history,
-    get_horizon_limits,
-    predict_next_hour,
-)
-
-from energypredict.storage.prediction_repository import (
-    save_prediction,
-    get_automatic_horizons,
-)
-
 from energypredict.evaluation.evaluator import (
     run_evaluation,
 )
-
 from energypredict.storage.history_repository import (
     save_recent_history,
+)
+from energypredict.storage.prediction_repository import (
+    get_automatic_horizons,
+    save_prediction,
+)
+from predict import (
+    get_horizon_limits,
+    get_recent_history,
+    predict_next_hour,
 )
 
 METHODS = [

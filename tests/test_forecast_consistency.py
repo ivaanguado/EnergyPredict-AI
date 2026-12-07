@@ -4,15 +4,14 @@ from unittest.mock import patch
 
 import numpy as np
 import pandas as pd
+from synthetic import make_history, make_models
 
 import predict
 from predict import (
-    get_recent_history,
     get_horizon_limits,
+    get_recent_history,
     predict_next_hour,
 )
-from synthetic import make_history, make_models
-
 
 METHODS = [
     "recursive",

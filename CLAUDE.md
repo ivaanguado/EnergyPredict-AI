@@ -1,10 +1,10 @@
 # CLAUDE.md — EnergyPredict AI
 
-Portfolio project: hourly electricity demand forecasting for Spain (ENTSO-E data, Random Forest, SQLite, Streamlit, Power BI, Docker). Stable release **v1.0.0** (tags `v1.0.0`, `models-v1.0.0`). Evolve the existing code; never rewrite from scratch.
+Portfolio project: hourly electricity demand forecasting for Spain (ENTSO-E data, Random Forest, SQLite, Streamlit, Power BI, Docker). Stable release **v1.0.0** (tags `v1.0.0`, `models-v1.0.0`); **v1.1.0** prepared (see `CHANGELOG.md`; version source: `src/energypredict/__init__.py`, read dynamically by `pyproject.toml` and the dashboard). Evolve the existing code; never rewrite from scratch.
 
 ## Working rules
 - No code changes, commits, pushes, releases or deployments without the owner's explicit approval.
-- Keep v1.0.0 behaviour stable; propose changes before applying them.
+- Keep forecasting behaviour stable (models and logic unchanged since v1.0.0); propose changes before applying them.
 - Code, identifiers and docs in English; existing code comments/messages are in Spanish (keep consistency within a file).
 - Owner works on Windows (CMD/PowerShell). Infrastructure budget so far: 0 €.
 
@@ -17,10 +17,10 @@ Portfolio project: hourly electricity demand forecasting for Spain (ENTSO-E data
 
 ## Layout
 - `predict.py` — core forecasting entry (history fetch, horizon limits, predictions); imported by app and tests.
-- `app/dashboard.py` — Streamlit entry point (adds `src/` and root to `sys.path`); views in `app/views/`.
+- `app/dashboard.py` — Streamlit entry point (adds `src/` and root to `sys.path`, hence Ruff E402 ignore): state, data sync, top navigation (`segmented_control` key `nav`), header. Views in `app/views/` (`prediction`, `comparison`, `performance`, `benchmark`, `service`; `auto_update` = sidebar fragment that reruns the app when the worker stores new data). Design system in `app/ui/` (`theme.py` palette/formatting/Plotly style, `components.py` HTML cards/pills) + `app/styles/main.css` + `.streamlit/config.toml`. `st.html` strips inline `<svg>`: icons are CSS masks. UI text in Spanish.
 - `src/energypredict/` — `ingestion`, `processing`, `features`, `training`, `prediction`, `evaluation`, `storage` (SQLite repositories), `automation` (worker service, filelock, heartbeat), `exporting` (Power BI CSVs).
 - `scripts/` — offline ENTSO-E experiments (`process_entsoe.py`, `compare_forecasts.py`, `validate_october.py`). `notebooks/` — EDA, features, training.
-- `evaluation/benchmark.py` + `benchmark_report.py` + `baselines.py` — leakage-free rolling-origin benchmark (vectorised copies of the production forecasters; fidelity and no-leakage enforced by `tests/test_benchmark.py`). Output: `reports/`. 2025 results: hybrid MAE 806 MW, +43.2% skill vs weekly persistence, 67.8% origin coverage (gaps ≤2 h filled as inputs only; origin hour must not be interpolated). DM: Bartlett 168 h on time grid + daily-means check, Bonferroni. Report embeds plotly.js (offline, ~5 MB).
+- `evaluation/benchmark.py` + `benchmark_report.py` + `baselines.py` — leakage-free rolling-origin benchmark (vectorised copies of the production forecasters; fidelity and no-leakage enforced by `tests/test_benchmark.py`). Output: `reports/` (the dashboard Benchmark view reads `reports/benchmark_*.csv`; only those CSVs go into the Docker image via `.dockerignore` exceptions, not the HTML). 2025 results: hybrid MAE 806 MW, +43.2% skill vs weekly persistence, 67.8% origin coverage (gaps ≤2 h filled as inputs only; origin hour must not be interpolated). DM: Bartlett 168 h on time grid + daily-means check, Bonferroni. Report embeds plotly.js (offline, ~5 MB).
 - `ingestion/entsoe_history.py` — monthly ENTSO-E download with Parquet cache.
 - SQLite in `data/database/`; Power BI exports in `data/exports/`; reports in `powerbi/`.
 - `pyproject.toml` (package `energypredict`, `pip install -e . --no-deps`); `requirements.txt` = full dev env (pinned); `requirements-prod.txt` = runtime pins (Docker, CI).
@@ -34,6 +34,10 @@ python -m unittest discover -s tests -v
 :: Live ENTSO-E + published models (opt-in)
 set ENERGYPREDICT_LIVE_TESTS=1
 
+:: Lint (also in CI; ruff pinned in requirements.txt)
+ruff check .
+ruff format --check app
+
 :: Out-of-sample benchmark (downloads ENTSO-E data, no training)
 python -m energypredict.evaluation.benchmark --start 2025-01-01 --end 2026-01-01
 
@@ -46,7 +50,9 @@ python -m energypredict.automation.service --once
 docker compose up -d --build
 docker compose exec dashboard python -m unittest discover -s tests -v
 ```
-Python 3.14.2 (local `.venv`, Docker `python:3.14.2-slim`). CI: `.github/workflows/ci.yml` (offline tests + Docker build).
+Python 3.14.2 (local `.venv`, Docker `python:3.14.2-slim`). CI: `.github/workflows/ci.yml` (Ruff + offline tests + Docker build).
+
+Windows + antivirus HTTPS inspection (e.g. Norton): ENTSO-E calls fail with an SSL error logged only as `RuntimeError`. Fix is venv-local (`.venv\ssl\energypredict-ca-bundle.pem` + `energypredict_local_ca.pth` setting `REQUESTS_CA_BUNDLE`); never put it in `.env` (compose passes `.env` to containers) and never disable verification. Regenerate after recreating `.venv` or upgrading certifi: `docs/local-tls-certificate.md`.
 
 ## Deployment status
 Local Docker validated (Windows, Linux AMD64). Public deployment deferred: Oracle Cloud lacked capacity; Vercel failed on the Python entry point (also unsuitable: no long-running worker). Streamlit Community Cloud considered for a demo. 24/7 operation needs a long-running worker plus persistent storage.

@@ -7,7 +7,6 @@ from energypredict.ingestion.entsoe_client import (
     get_entsoe_demand,
 )
 
-
 MODULE = "energypredict.ingestion.entsoe_client"
 
 START_DATE = "202611260000"

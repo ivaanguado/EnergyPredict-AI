@@ -19,4 +19,7 @@ docs/
 *.log
 legacy/
 scripts/
-reports/
+# Only the aggregate benchmark CSVs are needed by the dashboard;
+# the 5 MB HTML report stays out of the image.
+reports/*
+!reports/benchmark_*.csv

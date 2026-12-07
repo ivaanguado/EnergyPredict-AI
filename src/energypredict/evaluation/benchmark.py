@@ -29,11 +29,11 @@ from energypredict.evaluation.baselines import (
     seasonal_persistence,
 )
 from energypredict.features.feature_builder import FEATURE_COLUMNS
+from energypredict.paths import PROJECT_ROOT
 from energypredict.prediction.hybrid_forecast import HORIZON_METHODS
 from energypredict.training.multihorizon_dataset import (
     get_horizon_features,
 )
-from energypredict.paths import PROJECT_ROOT
 
 RECURSIVE_MODEL_PATH = PROJECT_ROOT / "models/random_forest_v1.joblib"
 DIRECT_MODELS_DIR = PROJECT_ROOT / "models/direct_final"

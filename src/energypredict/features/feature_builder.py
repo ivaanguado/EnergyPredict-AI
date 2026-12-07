@@ -1,7 +1,6 @@
 
 import pandas as pd
 
-
 FEATURE_COLUMNS = [
     "hour",
     "day_of_week",

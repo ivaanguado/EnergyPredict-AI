@@ -6,7 +6,6 @@ from energypredict.storage.database import (
     initialize_database,
 )
 
-
 REQUIRED_COLUMNS = [
     "datetime_utc",
     "demand_mw",

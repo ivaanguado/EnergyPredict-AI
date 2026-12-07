@@ -7,11 +7,9 @@ import pandas as pd
 from energypredict.evaluation.backtesting import (
     evaluate_recursive_forecast,
 )
-
 from energypredict.evaluation.direct_backtesting import (
     evaluate_direct_forecast,
 )
-
 
 ROOT = Path(__file__).resolve().parents[1]
 

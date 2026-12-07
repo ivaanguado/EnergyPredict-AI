@@ -2,19 +2,17 @@
 from pathlib import Path
 
 import joblib
-import numpy as np
 import pandas as pd
 
-from energypredict.prediction.recursive_forecast import (
-    forecast_recursive,
-)
 from energypredict.prediction.direct_forecast import (
     forecast_direct,
 )
 from energypredict.prediction.hybrid_forecast import (
     HORIZON_METHODS,
 )
-
+from energypredict.prediction.recursive_forecast import (
+    forecast_recursive,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 

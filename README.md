@@ -9,7 +9,7 @@
 ![Streamlit](https://img.shields.io/badge/Streamlit-Dashboard-FF4B4B?logo=streamlit&logoColor=white)
 ![Power BI](https://img.shields.io/badge/Power%20BI-Analytics-F2C811?logo=powerbi&logoColor=black)
 ![SQLite](https://img.shields.io/badge/SQLite-Database-003B57?logo=sqlite)
-![Status](https://img.shields.io/badge/Status-v1.0.0-brightgreen)
+![Status](https://img.shields.io/badge/Status-v1.1.0-brightgreen)
 
 ---
 
@@ -29,7 +29,7 @@ Its objective is to demonstrate how artificial intelligence and data engineering
 - Three forecasting strategies based on Random Forest models.
 - Automatic prediction storage and evaluation.
 - Autonomous background service with fault tolerance.
-- Interactive Streamlit dashboards.
+- Dark, responsive Streamlit dashboard with forecasting, model comparison, production performance, out-of-sample benchmark and service status views.
 - Automated CSV exports for Power BI.
 - Business intelligence reports for demand analysis and operational monitoring.
 
@@ -186,30 +186,38 @@ python -m energypredict.evaluation.benchmark --start 2025-01-01 --end 2026-01-01
 
 ## 🖥️ Streamlit Application
 
-The interactive web application provides three main analytical views.
+The dashboard (v1.1.0) uses a dark, SaaS-style design system (`app/ui/`): KPI cards, interactive Plotly charts, top navigation and a responsive layout for desktop and mobile. Every view shows whether real ENTSO-E data is up to date (publication delay, loaded and interpolated hours) and the state of the autonomous service. The interface is in Spanish; times are shown in Europe/Madrid.
 
 ### Electricity Demand Forecasting
 
-- Historical electricity demand visualization.
-- Forecasting method selection.
-- Dynamic forecasting horizons.
-- Predicted demand and target timestamps.
-- Interactive time series charts.
-- Detailed hourly forecast results.
+- Forecasting method, horizon and history window in a single control panel.
+- Horizon limited automatically by the freshness of ENTSO-E data.
+- Observed vs. predicted demand chart and detailed hourly results.
+- Warnings when the displayed forecast no longer matches the settings or the latest data.
 
 ![Streamlit Forecasting Dashboard](docs/images/streamlit_prediction.png)
 
 ### Model Comparison
 
-Compare recursive, direct and hybrid forecasting strategies using the same input observations and target horizon.
+Compare recursive, direct and hybrid forecasting strategies using the same input observations and target horizon, including the maximum spread between methods.
 
 ![Streamlit Model Comparison](docs/images/streamlit_comparison.png)
 
 ### Model Performance
 
-Monitor evaluated predictions, pending predictions, error metrics and historical forecasting results.
+Monitor registered, evaluated and pending predictions, MAE/RMSE/MAPE, accuracy per method and the full prediction history, with filters by method, horizon and period.
 
 ![Streamlit Model Performance](docs/images/streamlit_performance.png)
+
+### Out-of-sample Benchmark
+
+Displays the benchmark results from `reports/benchmark_*.csv`: overall and per-horizon errors against the naive baselines, skill, coverage, Diebold-Mariano significance and gap-filling sensitivity. If the CSV files are missing, the view explains how to regenerate them instead of showing placeholder data.
+
+![Streamlit Benchmark](docs/images/streamlit_benchmark.png)
+
+### Service Status
+
+Live view (refreshed every 15 s) of the worker state, heartbeat, last cycle results, stored ENTSO-E history and the Power BI CSV exports.
 
 ---
 
@@ -356,13 +364,17 @@ These datasets provide an integration layer between the Python application and P
 EnergyPredict-AI/
 │
 ├── app/
-│   ├── dashboard.py
+│   ├── dashboard.py              # entry point: state, navigation, header
 │   ├── styles/
-│   │   └── main.css
+│   │   └── main.css              # dark theme and responsive layout
+│   ├── ui/                       # design system: theme, components
 │   └── views/
-│       ├── auto_update.py
+│       ├── prediction.py
 │       ├── comparison.py
-│       └── performance.py
+│       ├── performance.py
+│       ├── benchmark.py
+│       ├── service.py
+│       └── auto_update.py        # sidebar service monitor (auto-refresh)
 │
 ├── src/
 │   └── energypredict/
@@ -392,12 +404,14 @@ EnergyPredict-AI/
 ├── legacy/                       # abandoned REE / ESIOS ingestion
 ├── .github/workflows/ci.yml
 ├── docs/
-│   └── images/
+│   ├── images/
+│   └── local-tls-certificate.md  # SSL behind antivirus HTTPS inspection
 │
 ├── predict.py
 ├── pyproject.toml
 ├── requirements.txt
 ├── requirements-prod.txt
+├── CHANGELOG.md
 ├── .gitignore
 └── README.md
 ```
@@ -450,6 +464,8 @@ ENTSOE_API_TOKEN=your_api_token_here
 ```
 
 Never commit the API token or the `.env` file to version control.
+
+> **SSL errors on Windows?** Antivirus HTTPS inspection (for example Norton Web/Mail Shield) makes every ENTSO-E request fail certificate verification, and the service only logs `Error durante el ciclo: RuntimeError`. See [docs/local-tls-certificate.md](docs/local-tls-certificate.md) to trust the antivirus root inside the project's virtual environment, keeping verification enabled, and to regenerate it after recreating `.venv` or upgrading `certifi`.
 
 ### 5. Install the package (recommended)
 
@@ -585,6 +601,7 @@ EnergyPredict AI supports containerized execution using Docker and Docker Compos
 - **Worker:** executes the autonomous forecasting and evaluation service.
 - **Persistent volume:** stores SQLite data and Power BI exports across container restarts and recreations.
 - **Read-only model mount:** provides access to the pre-trained Random Forest models.
+- **Benchmark results:** the image includes only the aggregate `reports/benchmark_*.csv` files used by the dashboard; the HTML report, data, models and secrets are excluded by `.dockerignore`.
 
 ### Prerequisites
 
@@ -667,13 +684,22 @@ Alternatively, run the tests inside the Docker environment:
 docker compose exec dashboard python -m unittest discover -s tests -v
 ```
 
-The default suite is fully offline: it uses synthetic demand data and small models trained on the fly, so it needs no network, API token or published models. GitHub Actions runs it on every push and pull request, and also builds the Docker image.
+The default suite is fully offline: it uses synthetic demand data and small models trained on the fly, so it needs no network, API token or published models. GitHub Actions runs Ruff and the offline suite on every push and pull request, and also builds the Docker image.
 
 Live tests against ENTSO-E and the published models are opt-in:
 
 ```cmd
 set ENERGYPREDICT_LIVE_TESTS=1
 python -m unittest discover -s tests -v
+```
+
+### Linting
+
+[Ruff](https://docs.astral.sh/ruff/) is configured in `pyproject.toml` and runs in CI:
+
+```cmd
+ruff check .
+ruff format --check app
 ```
 
 ### End-to-End Integration Validation

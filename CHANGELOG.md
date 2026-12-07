@@ -1,0 +1,61 @@
+# Changelog
+
+All notable changes to EnergyPredict AI are documented in this file.
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
+and the project follows [Semantic Versioning](https://semver.org/).
+
+## [1.1.0] - 2026-12-08
+
+Models, forecasting logic and data pipeline are unchanged from v1.0.0; the
+published models (`models-v1.0.0`) remain valid.
+
+### Added
+
+- Leakage-free rolling-origin benchmark (`energypredict.evaluation.benchmark`,
+  console script `energypredict-benchmark`) against daily and weekly
+  persistence, with Diebold-Mariano tests, coverage and gap-filling
+  sensitivity. Results in `reports/` (2025: hybrid MAE 806 MW, +43.2% skill vs
+  weekly persistence, 18/18 model-horizon pairs significant).
+- Dashboard **Benchmark** view built from `reports/benchmark_*.csv`.
+- Dashboard **Service** view: worker state, heartbeat, last cycle results,
+  stored ENTSO-E history and Power BI exports (auto-refresh every 15 s).
+- Real-data availability indicators (ENTSO-E delay, loaded and interpolated
+  hours) and service status in the header and sidebar.
+- Offline test suite with synthetic fixtures; live ENTSO-E tests are opt-in via
+  `ENERGYPREDICT_LIVE_TESTS=1`.
+- GitHub Actions CI: Ruff, offline tests and Docker image build.
+- `pyproject.toml` packaging (`pip install -e . --no-deps`) with a single
+  version source (`energypredict.__version__`).
+- `docs/local-tls-certificate.md`: how to trust an antivirus HTTPS-inspection
+  root inside the virtual environment, keeping SSL verification enabled.
+
+### Changed
+
+- Complete dashboard redesign: dark SaaS-style design system (`app/ui/`), KPI
+  cards, restyled interactive charts, top navigation, forecasting controls in
+  the main panel and a responsive layout for desktop and mobile.
+- Prediction logic moved from `app/dashboard.py` to `app/views/prediction.py`;
+  behaviour is unchanged.
+- Docker image now includes the aggregate benchmark CSVs (not the HTML report).
+- Runtime paths resolved through `energypredict.paths`
+  (`ENERGYPREDICT_HOME`, source checkout/Docker, working directory).
+- Abandoned REE/ESIOS code moved to `legacy/ree_esios/`; offline experiments
+  to `scripts/`.
+- Code base formatted and linted with Ruff (import order, whitespace, unused
+  imports); no functional changes.
+
+### Fixed
+
+- Dashboard footer showed a hard-coded "Versión 2.1"; it now reads the package
+  version.
+- Pending predictions displayed `None` in the performance history table.
+
+## [1.0.0] - 2026-12-05
+
+First stable release: ENTSO-E ingestion, recursive/direct/hybrid Random Forest
+forecasting (1-6 h), SQLite storage, autonomous worker, Streamlit dashboard,
+Power BI exports and Docker Compose deployment. Models published as
+`models-v1.0.0`.
+
+[1.1.0]: https://github.com/ivaanguado/EnergyPredict-AI/compare/v1.0.0...v1.1.0
+[1.0.0]: https://github.com/ivaanguado/EnergyPredict-AI/releases/tag/v1.0.0

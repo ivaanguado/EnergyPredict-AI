@@ -4,7 +4,6 @@ from filelock import FileLock, Timeout
 
 from energypredict.storage.database import DATABASE_DIR
 
-
 LOCK_PATH = DATABASE_DIR / "energypredict_service.lock"
 
 
