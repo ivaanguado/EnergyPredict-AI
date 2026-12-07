@@ -156,6 +156,31 @@ The following results correspond to an initial operational evaluation containing
 
 Performance metrics continue to evolve as new predictions are generated and evaluated.
 
+### Out-of-sample benchmark (2025)
+
+A rolling-origin backtest compares the three forecasting strategies against two naive baselines under identical conditions:
+
+- **No leakage:** the published models (trained on 2024 data) are not refitted, and every test target belongs to 2025. Each forecast only uses demand observed up to its origin. A test rebuilds every input window from data truncated at the origin and checks that it is identical.
+- **Same conditions:** all five methods are scored on the same 5,939 hourly origins × 6 horizons (35,634 forecasts each).
+- **Baselines:** daily persistence `ŷ(t+h) = y(t+h−24)` and weekly persistence `ŷ(t+h) = y(t+h−168)`.
+- **Gaps:** ENTSO-E 2025 data has scattered missing hours. Gaps of up to 2 h are interpolated as model inputs only: they are never scored, and an origin is rejected if its own hour is interpolated, because that interpolation uses the next observation. Coverage is 67.8% of candidate origins with this filling and 44.6% without it. Without filling, the sample is heavily biased: May, September and October almost disappear. The method ranking is the same in both variants (hybrid skill +43.2% vs +41.9%).
+- **Significance:** Diebold-Mariano test with a one-week Newey-West bandwidth on the real time grid, plus a daily-means robustness check, using a Bonferroni correction across the 18 tests.
+
+| Method | MAE (MW) | RMSE (MW) | MAPE | Skill vs weekly persistence |
+|---|---:|---:|---:|---:|
+| Hybrid | 806 | 1,167 | 2.91% | +43.2% |
+| Direct | 817 | 1,178 | 2.95% | +42.5% |
+| Recursive | 851 | 1,246 | 3.07% | +40.0% |
+| Weekly persistence | 1,419 | 2,005 | 5.15% | — |
+| Daily persistence | 1,801 | 2,680 | 6.64% | −26.9% |
+
+All three models beat weekly persistence at every horizon. All 18 model-horizon pairs are significant in both versions of the test (largest p-value 7.3·10⁻⁵, below the 0.0028 Bonferroni threshold). The MAE of the direct and hybrid models grows from about 400 MW at +1 h to about 1,000 MW at +6 h.
+
+The full report is self-contained and works offline. It includes charts, a table for each horizon, coverage and sensitivity analysis, and a methodology section: [`reports/model_benchmark.html`](reports/model_benchmark.html). To regenerate it (requires `ENTSOE_API_TOKEN` and the models; no training):
+
+```cmd
+python -m energypredict.evaluation.benchmark --start 2025-01-01 --end 2026-01-01
+```
 
 ---
 
@@ -357,10 +382,12 @@ EnergyPredict-AI/
 │
 ├── tests/
 │   ├── synthetic.py              # offline fixtures (synthetic data, small models)
+│   ├── test_benchmark.py
 │   ├── test_entsoe_client.py
 │   ├── test_forecast_consistency.py
 │   └── test_metrics.py
 │
+├── reports/                      # out-of-sample benchmark (HTML + CSV)
 ├── scripts/                      # offline ENTSO-E experiments
 ├── legacy/                       # abandoned REE / ESIOS ingestion
 ├── .github/workflows/ci.yml
@@ -430,9 +457,9 @@ Never commit the API token or the `.env` file to version control.
 pip install -e . --no-deps
 ```
 
-This makes `energypredict` importable from anywhere and adds the `energypredict-service` command. The manual `PYTHONPATH` setup below remains valid.
+This makes `energypredict` importable from anywhere and adds the `energypredict-service` and `energypredict-benchmark` commands. The manual `PYTHONPATH` setup below remains valid.
 
-Runtime files (`.env`, `data/`, `models/`) are resolved from the repository root in a source checkout, editable install or Docker. With a regular (non-editable) installation they are resolved from the current working directory, or from `ENERGYPREDICT_HOME` if that variable is set.
+Runtime files (`.env`, `data/`, `models/`, `reports/`) are resolved from the repository root in a source checkout, editable install or Docker. With a regular (non-editable) installation they are resolved from the current working directory, or from `ENERGYPREDICT_HOME` if that variable is set.
 
 ### 5b. Configure the Python source path
 
@@ -623,6 +650,8 @@ The project includes automated tests for:
 - API token protection.
 - Forecast consistency.
 - Evaluation metric calculations.
+- Benchmark fidelity: the vectorised forecasters match the production ones.
+- Absence of data leakage: perturbing data after a forecast origin leaves the forecast unchanged.
 
 ### Running the automated tests
 

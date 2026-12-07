@@ -20,6 +20,8 @@ Portfolio project: hourly electricity demand forecasting for Spain (ENTSO-E data
 - `app/dashboard.py` — Streamlit entry point (adds `src/` and root to `sys.path`); views in `app/views/`.
 - `src/energypredict/` — `ingestion`, `processing`, `features`, `training`, `prediction`, `evaluation`, `storage` (SQLite repositories), `automation` (worker service, filelock, heartbeat), `exporting` (Power BI CSVs).
 - `scripts/` — offline ENTSO-E experiments (`process_entsoe.py`, `compare_forecasts.py`, `validate_october.py`). `notebooks/` — EDA, features, training.
+- `evaluation/benchmark.py` + `benchmark_report.py` + `baselines.py` — leakage-free rolling-origin benchmark (vectorised copies of the production forecasters; fidelity and no-leakage enforced by `tests/test_benchmark.py`). Output: `reports/`. 2025 results: hybrid MAE 806 MW, +43.2% skill vs weekly persistence, 67.8% origin coverage (gaps ≤2 h filled as inputs only; origin hour must not be interpolated). DM: Bartlett 168 h on time grid + daily-means check, Bonferroni. Report embeds plotly.js (offline, ~5 MB).
+- `ingestion/entsoe_history.py` — monthly ENTSO-E download with Parquet cache.
 - SQLite in `data/database/`; Power BI exports in `data/exports/`; reports in `powerbi/`.
 - `pyproject.toml` (package `energypredict`, `pip install -e . --no-deps`); `requirements.txt` = full dev env (pinned); `requirements-prod.txt` = runtime pins (Docker, CI).
 - Runtime root: `energypredict/paths.py` (`ENERGYPREDICT_HOME` > source checkout/Docker > cwd for regular installs). Use `PROJECT_ROOT` from there; never hardcode `parents[n]`.
@@ -31,6 +33,9 @@ set PYTHONPATH=src;.
 python -m unittest discover -s tests -v
 :: Live ENTSO-E + published models (opt-in)
 set ENERGYPREDICT_LIVE_TESTS=1
+
+:: Out-of-sample benchmark (downloads ENTSO-E data, no training)
+python -m energypredict.evaluation.benchmark --start 2025-01-01 --end 2026-01-01
 
 :: Dashboard / worker / one-off cycle
 streamlit run app/dashboard.py

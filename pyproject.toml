@@ -33,6 +33,7 @@ notebooks = ["jupyterlab", "matplotlib", "seaborn"]
 
 [project.scripts]
 energypredict-service = "energypredict.automation.service:main"
+energypredict-benchmark = "energypredict.evaluation.benchmark:main"
 
 [project.urls]
 Repository = "https://github.com/ivaanguado/EnergyPredict-AI"
