@@ -28,6 +28,13 @@ published models (`models-v1.0.0`) remain valid.
   version source (`energypredict.__version__`).
 - `docs/local-tls-certificate.md`: how to trust an antivirus HTTPS-inspection
   root inside the virtual environment, keeping SSL verification enabled.
+- Power BI report v1.1 as a Power BI Project (`powerbi/EnergyPredict_AI_v1.1/`,
+  PBIR + TMDL): six pages (Predicción, Comparativa, Rendimiento, Benchmark,
+  Demanda, Servicio) with the dashboard's visual identity, a new Benchmark page
+  fed by `reports/benchmark_*.csv` and a portable `ProjectRoot` parameter
+  (`docs/powerbi-project.md`). The v1.0 PBIX is kept unchanged.
+- `scripts/powerbi/`: PBIP generator, Power BI Desktop helper built on
+  Microsoft's Power BI Modeling MCP server, and page capture for visual checks.
 
 ### Changed
 

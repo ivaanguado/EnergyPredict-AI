@@ -1,0 +1,134 @@
+table Observations
+	lineageTag: 5457faf9-eb83-442b-925a-f97563295545
+
+	column datetime_utc
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 393b6a5e-7be6-4308-9f76-b4ba49eb8bab
+		summarizeBy: none
+		sourceColumn: datetime_utc
+
+		variation Variation
+			isDefault
+			relationship: 1c88b137-a986-4044-b037-eee0ab16c6c3
+			defaultHierarchy: LocalDateTable_ccfbf15f-f20e-4f12-acea-f4a7c8bb1f23.'Jerarquía de fechas'
+
+		annotation SummarizationSetBy = Automatic
+
+	column demand_mw
+		dataType: double
+		lineageTag: cf2517e3-13c1-4ff5-a9bd-fa6cb551cc03
+		summarizeBy: sum
+		sourceColumn: demand_mw
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column retrieved_at_utc
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 6c719609-ea29-4c99-ab63-8772307d9661
+		summarizeBy: none
+		sourceColumn: retrieved_at_utc
+
+		variation Variation
+			isDefault
+			relationship: e2fe4385-8b4f-4d82-8da6-9d9a5a1693f0
+			defaultHierarchy: LocalDateTable_755e859e-93c9-414a-9b99-7e56eeae9723.'Jerarquía de fechas'
+
+		annotation SummarizationSetBy = Automatic
+
+	column observation_date_utc
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 423cbc06-024e-4047-b043-3830fcb31412
+		summarizeBy: none
+		sourceColumn: observation_date_utc
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column observation_hour_utc
+		dataType: int64
+		formatString: 0
+		lineageTag: 3fba47da-14c7-4eb2-a5a2-7483fbc9ed3b
+		summarizeBy: sum
+		sourceColumn: observation_hour_utc
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Observations = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(
+				        File.Contents(
+				            ProjectRoot & "\data\exports\powerbi\observations.csv"
+				        ),
+				        [
+				            Delimiter = ",",
+				            Encoding = 65001,
+				            QuoteStyle = QuoteStyle.Csv
+				        ]
+				    ),
+				
+				    PromotedHeaders = Table.PromoteHeaders(
+				        Source,
+				        [PromoteAllScalars = true]
+				    ),
+				
+				    ChangedTypes = Table.TransformColumnTypes(
+				        PromotedHeaders,
+				        {
+				            {"demand_mw", type number}
+				        },
+				        "en-US"
+				    ),
+				
+				    DateColumns = {
+				        "datetime_utc",
+				        "retrieved_at_utc"
+				    },
+				
+				    ConvertDates = Table.TransformColumns(
+				        ChangedTypes,
+				        List.Transform(
+				            DateColumns,
+				            (column) => {
+				                column,
+				                (value) =>
+				                    if value = null then null
+				                    else DateTimeZone.RemoveZone(
+				                        DateTimeZone.SwitchZone(
+				                            DateTimeZone.FromText(value),
+				                            0
+				                        )
+				                    ),
+				                type nullable datetime
+				            }
+				        )
+				    ),
+				
+				    AddObservationDate = Table.AddColumn(
+				        ConvertDates,
+				        "observation_date_utc",
+				        each Date.From([datetime_utc]),
+				        type date
+				    ),
+				
+				    AddObservationHour = Table.AddColumn(
+				        AddObservationDate,
+				        "observation_hour_utc",
+				        each Time.Hour(Time.From([datetime_utc])),
+				        Int64.Type
+				    )
+				
+				in
+				    AddObservationHour
+
+	annotation PBI_NavigationStepName = Navegación
+
+	annotation PBI_ResultType = Table
+

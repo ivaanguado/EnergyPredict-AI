@@ -1,0 +1,47 @@
+model Model
+	culture: es-ES
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: es-ES
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["Predictions","Observations","RecentHistory","ServiceStatus","Calendar","BenchmarkOverall","BenchmarkByHorizon","BenchmarkCoverage","BenchmarkSignificance","BenchmarkSensitivity"]
+
+annotation PBI_ProTooling = ["DaxQueryView_Desktop"]
+
+ref table Predictions
+ref table DateTableTemplate_8dca5f62-76cb-45bb-9738-84787834376e
+ref table LocalDateTable_703bb16f-c5ad-47d6-9974-8d976d5fdf90
+ref table LocalDateTable_043e6d72-15f6-4460-9cf5-ab262aa98923
+ref table LocalDateTable_bf6ea8b9-80fb-4656-b73f-9b72e70442c0
+ref table LocalDateTable_663b9bbe-3911-469a-bf51-c2fd98732c87
+ref table LocalDateTable_bdeb0209-72fc-4836-a3c5-415430f8394e
+ref table Observations
+ref table LocalDateTable_ccfbf15f-f20e-4f12-acea-f4a7c8bb1f23
+ref table LocalDateTable_755e859e-93c9-414a-9b99-7e56eeae9723
+ref table RecentHistory
+ref table LocalDateTable_850a79f1-0813-4e84-b868-ff7652971e92
+ref table LocalDateTable_9734dccd-704c-4a4e-8977-e56136bd0d6b
+ref table ServiceStatus
+ref table LocalDateTable_cb762761-ddf0-441c-908c-a026b5483515
+ref table LocalDateTable_8b522f7c-6dc9-45b9-88ad-13435a562831
+ref table LocalDateTable_a6398fb1-0673-4c0d-b27e-4d3b39c76f47
+ref table LocalDateTable_7aed0541-7d48-4526-970a-de9b83216ef0
+ref table LocalDateTable_e8a53bd4-35cc-4d9a-b5cc-25edf2e798d6
+ref table Calendar
+ref table Medidas
+ref table EstadoPredicciones
+ref table BenchmarkOverall
+ref table BenchmarkByHorizon
+ref table BenchmarkCoverage
+ref table BenchmarkSignificance
+ref table BenchmarkSensitivity
+
+ref expression ProjectRoot
+
+ref cultureInfo es-ES
+

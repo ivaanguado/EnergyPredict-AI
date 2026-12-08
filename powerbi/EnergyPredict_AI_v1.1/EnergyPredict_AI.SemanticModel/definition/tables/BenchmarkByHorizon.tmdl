@@ -1,0 +1,93 @@
+table BenchmarkByHorizon
+	lineageTag: 0f5b2d65-a076-5ac1-8340-988a59ecd7ad
+
+	column method
+		dataType: string
+		lineageTag: 3a9d5083-77a3-5ebd-b820-b0039ec4c6a0
+		summarizeBy: none
+		sourceColumn: method
+
+	column horizon
+		dataType: int64
+		formatString: 0
+		lineageTag: 0e84f330-e430-5a49-bd5a-498f163ff539
+		summarizeBy: none
+		sourceColumn: horizon
+
+	column n
+		dataType: int64
+		formatString: #,0
+		lineageTag: 91439fe2-b23b-57c6-9625-275e1999447b
+		summarizeBy: none
+		sourceColumn: n
+
+	column mae_mw
+		dataType: double
+		formatString: #,0
+		lineageTag: 3ba22898-0ef6-50a1-a754-463d5f910948
+		summarizeBy: sum
+		sourceColumn: mae_mw
+
+	column rmse_mw
+		dataType: double
+		formatString: #,0
+		lineageTag: 2ebb3b90-534c-53ff-8789-517ecd88ef3a
+		summarizeBy: none
+		sourceColumn: rmse_mw
+
+	column mape_pct
+		dataType: double
+		formatString: 0.00
+		lineageTag: 41326c65-1595-575e-8374-1eabe0dd5d35
+		summarizeBy: none
+		sourceColumn: mape_pct
+
+	column bias_mw
+		dataType: double
+		formatString: #,0
+		lineageTag: 8cc1dd58-05bc-5954-80e5-e3cb16bb0d0f
+		summarizeBy: none
+		sourceColumn: bias_mw
+
+	column skill_vs_persistence_weekly
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 5ce0c71d-61db-5a71-bd55-f10b35ad9cef
+		summarizeBy: none
+		sourceColumn: skill_vs_persistence_weekly
+
+	column skill_vs_persistence_daily
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 405e67e1-ebe6-5ce3-b55a-95af913d6d6a
+		summarizeBy: none
+		sourceColumn: skill_vs_persistence_daily
+
+	column method_label
+		dataType: string
+		lineageTag: 38a638b7-fcd5-5c88-9cb9-409571556893
+		summarizeBy: none
+		sourceColumn: method_label
+		sortByColumn: method_order
+
+	column method_order
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 179cbb2b-9cad-568e-bc77-88296eea0961
+		summarizeBy: none
+		sourceColumn: method_order
+
+	partition BenchmarkByHorizon = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(ProjectRoot & "\reports\benchmark_by_horizon.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"method", type text}, {"horizon", Int64.Type}, {"n", Int64.Type}, {"mae_mw", type number}, {"rmse_mw", type number}, {"mape_pct", type number}, {"bias_mw", type number}, {"skill_vs_persistence_weekly", type number}, {"skill_vs_persistence_daily", type number}}, "en-US"),
+				    Label = Table.AddColumn(Typed, "method_label", each Record.FieldOrDefault([recursive = "Recursivo", direct = "Directo", hybrid = "Híbrido", persistence_daily = "Persistencia diaria", persistence_weekly = "Persistencia semanal"], [method], [method]), type text),
+				    Order = Table.AddColumn(Label, "method_order", each Record.FieldOrDefault([recursive = 1, direct = 2, hybrid = 3, persistence_daily = 4, persistence_weekly = 5], [method], 9), Int64.Type)
+				in
+				    Order
+
+	annotation PBI_ResultType = Table

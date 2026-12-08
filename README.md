@@ -253,59 +253,73 @@ The autonomous service can operate without an active Streamlit browser session, 
 
 ## 📊 Power BI Analytics
 
-EnergyPredict AI includes an interactive Power BI report organized into four analytical pages.
+EnergyPredict AI includes an interactive Power BI report with six pages that share the visual identity of the web dashboard (dark theme, one colour per forecasting strategy). It is stored as a Power BI Project (PBIP/PBIR + TMDL) in `powerbi/EnergyPredict_AI_v1.1/`, so every page, visual and measure is plain text under version control. The v1.0 report (`powerbi/EnergyPredict_AI.pbix`) is kept unchanged as a reference.
 
-### 1. Executive Overview
+### 1. Predicción
 
-A high-level overview of forecasting performance and electricity demand.
+Overview of the live forecasting service.
 
-- Total and evaluated predictions.
-- Overall forecasting error.
-- Historical data quality.
-- Electricity demand evolution.
-- Prediction source distribution.
+- Latest observed demand, total and evaluated predictions, MAPE and history quality.
+- Hourly observed demand for Spain (ENTSO-E).
+- MAPE by forecasting strategy and predictions by origin (automatic / manual).
+- Date range filter.
 
-![Executive Overview](docs/images/powerbi_overview.png)
+![Predicción](docs/images/powerbi_prediction.png)
 
-### 2. Model Performance
+### 2. Comparativa
 
-Detailed analysis of forecasting accuracy.
+Actual demand against the three forecasting strategies.
 
-- MAE, RMSE and MAPE indicators.
-- Error comparison by forecasting strategy.
-- Performance by forecasting horizon.
-- Prediction bias.
-- Interactive method, horizon and source filters.
+- Actual demand vs recursive, direct and hybrid forecasts per target hour.
+- MAE by horizon and strategy.
+- MAPE matrix by strategy and horizon.
+- Horizon and date filters.
 
-![Model Performance](docs/images/powerbi_performance.png)
+![Comparativa](docs/images/powerbi_comparison.png)
 
-### 3. Demand Analytics
+### 3. Rendimiento
+
+Accuracy of the evaluated live predictions.
+
+- MAE, RMSE, MAPE, mean bias and number of evaluated predictions.
+- MAE by strategy and MAPE by horizon.
+- Summary table per strategy, including the maximum absolute error.
+- Strategy, horizon and origin filters.
+
+![Rendimiento](docs/images/powerbi_performance.png)
+
+### 4. Benchmark
+
+Leakage-free 2025 out-of-sample evaluation (`reports/benchmark_*.csv`).
+
+- Hybrid MAE, skill vs weekly persistence, hybrid MAPE, origin coverage and evaluated origins.
+- Overall MAE by method, including the daily and weekly persistence baselines.
+- MAE by horizon.
+- Diebold-Mariano tests (Bartlett 168 h, Bonferroni) and gap-filling sensitivity.
+
+![Benchmark](docs/images/powerbi_benchmark.png)
+
+### 5. Demanda
 
 Exploratory analysis of electricity demand patterns.
 
-- Average, maximum and minimum demand.
-- Latest observed demand.
-- Hourly demand profiles.
-- Weekday and weekend comparison.
-- Day-of-week and hour-of-day demand heatmap.
+- Average, maximum, minimum and latest observed demand.
+- Average hourly profile and weekday vs weekend comparison.
+- Day-of-week × hour-of-day heatmap.
 
-![Demand Analytics](docs/images/powerbi_demand.png)
+![Demanda](docs/images/powerbi_demand.png)
 
-### 4. System Monitoring
+### 6. Servicio
 
-Operational monitoring of the autonomous forecasting service.
+Operational monitoring of the autonomous forecasting worker.
 
-- Latest exported service status.
-- Executed cycles.
-- Historical data quality.
-- Evaluated and pending predictions.
-- Last successful execution.
-- Processed observations.
-- Duplicate prevention statistics.
+- Service status, executed cycles, last cycle duration and history quality.
+- Real vs interpolated records and evaluated vs pending predictions.
+- Last successful execution, update frequency, processed observations, duplicates avoided and last-cycle predictions and evaluations.
 
-![System Monitoring](docs/images/powerbi_monitoring.png)
+![Servicio](docs/images/powerbi_service.png)
 
-The Power BI report consumes automatically generated CSV files. Report data is updated through Power BI refresh operations and represents the latest imported snapshot.
+The report imports the CSV files exported by the worker (`data/exports/powerbi/`) and the benchmark CSVs (`reports/`). All source paths are relative to a single `ProjectRoot` parameter, so the project is portable and carries no user-specific paths or credentials; see [docs/powerbi-project.md](docs/powerbi-project.md). Report data reflects the latest Power BI refresh.
 
 ---
 
@@ -389,7 +403,8 @@ EnergyPredict-AI/
 │       └── training/
 │
 ├── powerbi/
-│   ├── EnergyPredict_AI.pbix
+│   ├── EnergyPredict_AI_v1.1/        # v1.1 report as PBIP (PBIR + TMDL)
+│   ├── EnergyPredict_AI.pbix         # v1.0 report (reference)
 │   └── EnergyPredict_Theme.json
 │
 ├── tests/
@@ -401,6 +416,7 @@ EnergyPredict-AI/
 │
 ├── reports/                      # out-of-sample benchmark (HTML + CSV)
 ├── scripts/                      # offline ENTSO-E experiments
+│   └── powerbi/                  # PBIP generator, Desktop/MCP helper, page capture
 ├── legacy/                       # abandoned REE / ESIOS ingestion
 ├── .github/workflows/ci.yml
 ├── docs/
@@ -582,10 +598,10 @@ python -m energypredict.exporting.powerbi_exporter
 
 ### Open the Power BI report
 
-1. Generate the required CSV datasets.
-2. Open `powerbi/EnergyPredict_AI.pbix`.
-3. Configure the data source paths for your local environment if necessary.
-4. Refresh the report using Power BI Desktop.
+1. Generate the required CSV datasets (run at least one worker cycle).
+2. Open `powerbi/EnergyPredict_AI_v1.1/EnergyPredict_AI.pbip` in Power BI Desktop.
+3. Set the `ProjectRoot` parameter to your repository path (**Transform data → Edit parameters**); see [docs/powerbi-project.md](docs/powerbi-project.md).
+4. Refresh the report.
 
 ---
 

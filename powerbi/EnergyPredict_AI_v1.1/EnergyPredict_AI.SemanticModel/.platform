@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "EnergyPredict_AI"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "cefb5da8-8a0a-591d-8601-3f58e23391e2"
+  }
+}

@@ -1,0 +1,367 @@
+table Medidas
+	lineageTag: 2b43d1a9-b474-479f-a26f-42d8e87978e7
+
+	measure 'Predicciones totales' =
+			
+			COALESCE(COUNTROWS(Predictions), 0)
+		formatString: 0
+		lineageTag: 6891507d-d6fe-4da4-8e47-1ee086c1f0bf
+
+	measure 'Predicciones evaluadas' =
+			
+			COALESCE(COUNT(Predictions[actual_demand_mw]), 0)
+		formatString: 0
+		lineageTag: e235a457-dfe6-4b3d-ba3b-266e63b9ef8f
+
+	measure 'Porcentaje de evaluacion' =
+			
+			DIVIDE(
+			    [Predicciones evaluadas],
+			    [Predicciones totales]
+			)
+		formatString: 0.00\ %;-0.00\ %;0.00\ %
+		lineageTag: 83d53c2a-e71c-4bae-89fe-c291bb4b773c
+
+	measure 'Predicciones pendientes' =
+			
+			[Predicciones totales] - [Predicciones evaluadas]
+		formatString: 0
+		lineageTag: d9e5e6bc-0b4d-45b5-87c7-65915b0dc846
+
+	measure 'Predicciones automaticas' =
+			
+			CALCULATE(
+			    [Predicciones totales],
+			    KEEPFILTERS(Predictions[source] = "automatic")
+			)
+		formatString: 0
+		lineageTag: 63897a4f-cf67-40e3-9b86-60d2c3704b98
+
+	measure 'Predicciones manuales' =
+			
+			CALCULATE(
+			    [Predicciones totales],
+			    KEEPFILTERS(Predictions[source] = "manual")
+			)
+		formatString: 0
+		lineageTag: be4b30ca-c01a-4a0b-bd1e-1c68ddb565f8
+
+	measure MAE =
+			
+			AVERAGEX(
+			    FILTER(
+			        Predictions,
+			        NOT ISBLANK(Predictions[actual_demand_mw])
+			    ),
+			    ABS(
+			        Predictions[predicted_demand_mw]
+			        - Predictions[actual_demand_mw]
+			    )
+			)
+		formatString: #,0
+		lineageTag: 613d0bf5-1988-48aa-b038-fcea6cab8d80
+
+	measure RMSE =
+			
+			SQRT(
+			    AVERAGEX(
+			        FILTER(
+			            Predictions,
+			            NOT ISBLANK(Predictions[actual_demand_mw])
+			        ),
+			        POWER(
+			            Predictions[predicted_demand_mw]
+			            - Predictions[actual_demand_mw],
+			            2
+			        )
+			    )
+			)
+		formatString: #,0
+		lineageTag: e395a274-85c1-484b-bc1a-a4979dcaa1b9
+
+	measure MAPE =
+			
+			AVERAGEX(
+			    FILTER(
+			        Predictions,
+			        NOT ISBLANK(Predictions[actual_demand_mw])
+			        && Predictions[actual_demand_mw] <> 0
+			    ),
+			    DIVIDE(
+			        ABS(
+			            Predictions[predicted_demand_mw]
+			            - Predictions[actual_demand_mw]
+			        ),
+			        ABS(Predictions[actual_demand_mw])
+			    )
+			)
+		formatString: 0.00\ %;-0.00\ %;0.00\ %
+		lineageTag: 25fcfe7c-bc43-45d0-b962-58670bb28ef7
+
+	measure 'Sesgo medio' =
+			
+			AVERAGEX(
+			    FILTER(
+			        Predictions,
+			        NOT ISBLANK(Predictions[actual_demand_mw])
+			    ),
+			    Predictions[predicted_demand_mw]
+			    - Predictions[actual_demand_mw]
+			)
+		formatString: #,0
+		lineageTag: 1434bded-c502-425c-9a6e-0d34ae85b79f
+
+	measure 'Error absoluto maximo' =
+			
+			MAXX(
+			    FILTER(
+			        Predictions,
+			        NOT ISBLANK(Predictions[actual_demand_mw])
+			    ),
+			    ABS(
+			        Predictions[predicted_demand_mw]
+			        - Predictions[actual_demand_mw]
+			    )
+			)
+		formatString: #,0
+		lineageTag: 0375f5d0-ac8a-439c-96c5-8ea5562697a0
+
+	measure 'Demanda media' =
+			
+			AVERAGE(Observations[demand_mw])
+		formatString: #,0
+		lineageTag: 27aa7a24-7d2c-41e9-9e8f-a76b94a72d2b
+
+	measure 'Demanda maxima' =
+			
+			MAX(Observations[demand_mw])
+		formatString: #,0
+		lineageTag: 874a6f70-899b-4c66-beea-744ebd009329
+
+	measure 'Demanda minima' =
+			
+			MIN(Observations[demand_mw])
+		formatString: #,0
+		lineageTag: fb6eefbb-544d-46fd-8667-95948dc2efb8
+
+	measure 'Ultima demanda observada' =
+			
+			VAR UltimaFecha =
+			    MAX(Observations[datetime_utc])
+			RETURN
+			    CALCULATE(
+			        MAX(Observations[demand_mw]),
+			        Observations[datetime_utc] = UltimaFecha
+			    )
+		formatString: #,0
+		lineageTag: 9cb34c9e-3fc8-4510-b7d7-2a4a0d2fa273
+
+	measure 'Energia registrada GWh' =
+			
+			DIVIDE(
+			    SUM(Observations[demand_mw]),
+			    1000
+			)
+		formatString: 0.00
+		lineageTag: 8f26e3d2-7f79-4118-acc0-bc6534c002b2
+
+	measure 'Demanda media laboral' =
+			
+			CALCULATE(
+			    [Demanda media],
+			    KEEPFILTERS(Calendar[is_weekend] = FALSE())
+			)
+		formatString: #,0
+		lineageTag: 92121e05-87c0-4950-a86c-eddf36e6e224
+
+	measure 'Demanda media fin de semana' =
+			
+			CALCULATE(
+			    [Demanda media],
+			    KEEPFILTERS(Calendar[is_weekend] = TRUE())
+			)
+		formatString: #,0
+		lineageTag: b191f96b-3f84-4773-b81e-064e272e1d40
+
+	measure 'Variacion fin de semana' =
+			
+			DIVIDE(
+			    [Demanda media fin de semana]
+			        - [Demanda media laboral],
+			    [Demanda media laboral]
+			)
+		formatString: 0.00\ %;-0.00\ %;0.00\ %
+		lineageTag: c9854741-37ed-409b-88fd-3d993e0e5385
+
+	measure 'Observaciones acumuladas' =
+			
+			COALESCE(COUNTROWS(Observations), 0)
+		formatString: 0
+		lineageTag: ee3ec62e-2480-4754-a48f-111a31681981
+
+	measure 'Registros recientes' =
+			
+			COALESCE(COUNTROWS(RecentHistory), 0)
+		formatString: 0
+		lineageTag: aa342236-6887-49fd-8975-ef3cca98ed7d
+
+	measure 'Registros interpolados' =
+			
+			CALCULATE(
+			    [Registros recientes],
+			    KEEPFILTERS(RecentHistory[contains_interpolation] = 1)
+			)
+		formatString: 0
+		lineageTag: 22aedc70-93f2-4dce-a4e3-297d5193ae82
+
+	measure 'Registros reales' =
+			
+			CALCULATE(
+			    [Registros recientes],
+			    KEEPFILTERS(RecentHistory[contains_interpolation] = 0)
+			)
+		formatString: 0
+		lineageTag: 8f49194b-1411-4d57-bd89-8d725fca45e6
+
+	measure 'Porcentaje interpolacion' =
+			
+			DIVIDE(
+			    [Registros interpolados],
+			    [Registros recientes]
+			)
+		lineageTag: 1309e151-a76b-4d53-a2a0-94288828cb5e
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Calidad del historico' =
+			
+			DIVIDE(
+			    [Registros reales],
+			    [Registros recientes]
+			)
+		formatString: 0.00\ %;-0.00\ %;0.00\ %
+		lineageTag: bea6dc03-6ab0-419b-ac66-a2101fa25b7d
+
+	measure 'Estado del servicio' =
+			
+			SELECTEDVALUE(
+			    ServiceStatus[status_label],
+			    "Desconocido"
+			)
+		lineageTag: 45d0bfb1-dc13-4333-b1cb-2f07b340665f
+
+	measure 'Ciclos ejecutados' =
+			
+			MAX(ServiceStatus[cycle_count])
+		formatString: 0
+		lineageTag: 948a23b7-3e03-4c1a-ae78-8dbb87c600a2
+
+	measure 'Predicciones ultimo ciclo' =
+			
+			MAX(ServiceStatus[predictions_generated])
+		formatString: 0
+		lineageTag: 71df8dac-e9d8-47c0-9f7d-3c02146e3fbc
+
+	measure 'Evaluaciones ultimo ciclo' =
+			
+			MAX(ServiceStatus[predictions_evaluated])
+		formatString: 0
+		lineageTag: 4552a697-2e38-4f89-b701-609e487e104e
+
+	measure 'Duplicados evitados' =
+			
+			MAX(ServiceStatus[duplicates_skipped])
+		formatString: 0
+		lineageTag: 4236275c-bfd7-4434-810d-a9e43b1889b8
+
+	measure 'Duracion ultimo ciclo' =
+			
+			MAX(ServiceStatus[last_cycle_duration_seconds])
+		formatString: 0.00
+		lineageTag: 51ba9bc5-8f70-48eb-85dc-df7117c2d3cc
+
+	measure 'Ultima ejecucion correcta' =
+			
+			MAX(ServiceStatus[last_success_utc])
+		formatString: General Date
+		lineageTag: e0a6994a-4bd8-4cd8-8711-1c3b323c6638
+
+	measure 'Frecuencia actualizacion' =
+			
+			MAX(ServiceStatus[interval_minutes])
+		formatString: 0.0
+		lineageTag: 8f3dec9f-4919-4f9e-9472-a4623eb1206f
+
+	measure 'Demanda media GW' =
+			
+			DIVIDE([Demanda media], 1000)
+		formatString: 0.0
+		lineageTag: 97eb532d-b5d2-43d1-9b9a-736f6b393c69
+
+	measure 'Predicciones por estado' =
+			
+			SWITCH(
+			    SELECTEDVALUE(EstadoPredicciones[Estado]),
+			    "Evaluadas", [Predicciones evaluadas],
+			    "Pendientes", [Predicciones pendientes],
+			    BLANK()
+			)
+		formatString: 0
+		lineageTag: ade828cd-4e8a-4d65-9d6d-8471912fecbe
+
+	measure 'Demanda real' = AVERAGE(Predictions[actual_demand_mw])
+		formatString: #,0
+		displayFolder: v1.1
+
+	measure 'Demanda predicha' = AVERAGE(Predictions[predicted_demand_mw])
+		formatString: #,0
+		displayFolder: v1.1
+
+	measure 'Prediccion recursiva' = CALCULATE([Demanda predicha], Predictions[method] = "recursive")
+		formatString: #,0
+		displayFolder: v1.1
+
+	measure 'Prediccion directa' = CALCULATE([Demanda predicha], Predictions[method] = "direct")
+		formatString: #,0
+		displayFolder: v1.1
+
+	measure 'Prediccion hibrida' = CALCULATE([Demanda predicha], Predictions[method] = "hybrid")
+		formatString: #,0
+		displayFolder: v1.1
+
+	measure 'Benchmark MAE hibrido' = CALCULATE(MAX(BenchmarkOverall[mae_mw]), BenchmarkOverall[method] = "hybrid")
+		formatString: #,0
+		displayFolder: v1.1
+
+	measure 'Benchmark MAPE hibrido' = CALCULATE(MAX(BenchmarkOverall[mape_pct]), BenchmarkOverall[method] = "hybrid") / 100
+		formatString: 0.00%
+		displayFolder: v1.1
+
+	measure 'Benchmark skill hibrido' = CALCULATE(MAX(BenchmarkOverall[skill_vs_persistence_weekly]), BenchmarkOverall[method] = "hybrid")
+		formatString: +0.0%;-0.0%
+		displayFolder: v1.1
+
+	measure 'Benchmark cobertura' = CALCULATE(MAX(BenchmarkCoverage[coverage]), BenchmarkCoverage[variant] = "With gap filling")
+		formatString: 0.0%
+		displayFolder: v1.1
+
+	measure 'Benchmark origenes' = CALCULATE(MAX(BenchmarkCoverage[valid]), BenchmarkCoverage[variant] = "With gap filling")
+		formatString: #,0
+		displayFolder: v1.1
+
+	column Auxiliar
+		isHidden
+		formatString: 0
+		lineageTag: 2d02ae03-6419-4e2d-a1f8-b16d381dd31f
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Auxiliar]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Medidas = calculated
+		mode: import
+		source = ROW("Auxiliar", 1)
+
+	annotation PBI_Id = 446301050885414a917569854a910c83
+

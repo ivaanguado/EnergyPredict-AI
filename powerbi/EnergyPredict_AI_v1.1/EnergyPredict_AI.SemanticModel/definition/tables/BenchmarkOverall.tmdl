@@ -1,0 +1,86 @@
+table BenchmarkOverall
+	lineageTag: ff83011a-62b0-5b26-9535-48781895fade
+
+	column method
+		dataType: string
+		lineageTag: c2dcbdd8-0338-5e7b-9d10-9a1b14124b6d
+		summarizeBy: none
+		sourceColumn: method
+
+	column n
+		dataType: int64
+		formatString: #,0
+		lineageTag: 5809502c-fc8a-5d31-8353-0f63ace3a722
+		summarizeBy: none
+		sourceColumn: n
+
+	column mae_mw
+		dataType: double
+		formatString: #,0
+		lineageTag: 7c44defd-770f-59b3-b2e5-e4847ad77eb7
+		summarizeBy: none
+		sourceColumn: mae_mw
+
+	column rmse_mw
+		dataType: double
+		formatString: #,0
+		lineageTag: e15828e9-8ed2-59b4-8e1a-efced4de5ee7
+		summarizeBy: none
+		sourceColumn: rmse_mw
+
+	column mape_pct
+		dataType: double
+		formatString: 0.00
+		lineageTag: 11328d00-5260-5911-8981-3c5004f02388
+		summarizeBy: none
+		sourceColumn: mape_pct
+
+	column bias_mw
+		dataType: double
+		formatString: #,0
+		lineageTag: 0792a449-5cb8-57c3-8230-6196817ec86e
+		summarizeBy: none
+		sourceColumn: bias_mw
+
+	column skill_vs_persistence_weekly
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 022563dc-651a-520a-9a81-4c96381b5650
+		summarizeBy: none
+		sourceColumn: skill_vs_persistence_weekly
+
+	column skill_vs_persistence_daily
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 5c05db09-6726-5d31-a543-c9a5258238d7
+		summarizeBy: none
+		sourceColumn: skill_vs_persistence_daily
+
+	column method_label
+		dataType: string
+		lineageTag: 19420dbf-21df-556e-9458-81e157cb0ce8
+		summarizeBy: none
+		sourceColumn: method_label
+		sortByColumn: method_order
+
+	column method_order
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 27b27e97-4db7-5dcc-830f-ee25e20d6e60
+		summarizeBy: none
+		sourceColumn: method_order
+
+	partition BenchmarkOverall = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(ProjectRoot & "\reports\benchmark_overall.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"method", type text}, {"n", Int64.Type}, {"mae_mw", type number}, {"rmse_mw", type number}, {"mape_pct", type number}, {"bias_mw", type number}, {"skill_vs_persistence_weekly", type number}, {"skill_vs_persistence_daily", type number}}, "en-US"),
+				    Label = Table.AddColumn(Typed, "method_label", each Record.FieldOrDefault([recursive = "Recursivo", direct = "Directo", hybrid = "Híbrido", persistence_daily = "Persistencia diaria", persistence_weekly = "Persistencia semanal"], [method], [method]), type text),
+				    Order = Table.AddColumn(Label, "method_order", each Record.FieldOrDefault([recursive = 1, direct = 2, hybrid = 3, persistence_daily = 4, persistence_weekly = 5], [method], 9), Int64.Type)
+				in
+				    Order
+
+	annotation PBI_ResultType = Table

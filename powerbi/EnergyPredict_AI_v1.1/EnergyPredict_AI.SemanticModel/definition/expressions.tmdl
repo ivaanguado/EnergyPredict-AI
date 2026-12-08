@@ -1,0 +1,4 @@
+expression ProjectRoot = "C:\EnergyPredict-AI" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 9366ee0f-6b03-5c09-8f78-eebd3a1dfae1
+
+	annotation PBI_ResultType = Text

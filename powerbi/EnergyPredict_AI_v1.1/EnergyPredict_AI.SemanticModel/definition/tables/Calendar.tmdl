@@ -1,0 +1,228 @@
+table Calendar
+	lineageTag: 9b875371-1bfd-4254-83d1-464d23fe1552
+	dataCategory: Time
+
+	column date
+		dataType: dateTime
+		isKey
+		formatString: Long Date
+		lineageTag: 23756d62-fde4-4305-bc43-0af4fe051a0d
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: e42b7f5f-eac5-4dd2-80a0-9cbf3c5e71d8
+		summarizeBy: sum
+		sourceColumn: year
+
+		annotation SummarizationSetBy = Automatic
+
+	column quarter
+		dataType: int64
+		formatString: 0
+		lineageTag: bd369736-34c2-45d0-8128-e5af1339fe80
+		summarizeBy: sum
+		sourceColumn: quarter
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_number
+		dataType: int64
+		formatString: 0
+		lineageTag: e41185ee-3b8e-4645-9d43-42f03bb32c92
+		summarizeBy: sum
+		sourceColumn: month_number
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_name
+		dataType: string
+		lineageTag: 8023043f-0a25-43e6-bb42-b4e409481aa6
+		summarizeBy: none
+		sourceColumn: month_name
+		sortByColumn: month_number
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column year_month
+		dataType: string
+		lineageTag: f1fd76bf-33fe-4260-bd29-a9c966aecf43
+		summarizeBy: none
+		sourceColumn: year_month
+
+		annotation SummarizationSetBy = Automatic
+
+	column day
+		dataType: int64
+		formatString: 0
+		lineageTag: b4c829dc-6bbe-4302-aab2-dca559d4dbae
+		summarizeBy: sum
+		sourceColumn: day
+
+		annotation SummarizationSetBy = Automatic
+
+	column day_of_week
+		dataType: int64
+		formatString: 0
+		lineageTag: da530985-3307-49ca-aaec-8e3d3c71e1e7
+		summarizeBy: sum
+		sourceColumn: day_of_week
+
+		annotation SummarizationSetBy = Automatic
+
+	column day_name
+		dataType: string
+		lineageTag: 36435367-7873-4edd-bbab-dbabe68012cc
+		summarizeBy: none
+		sourceColumn: day_name
+		sortByColumn: day_of_week
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_weekend
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 3c1a462d-8e3c-469b-ace2-878b3a2e75c3
+		summarizeBy: none
+		sourceColumn: is_weekend
+
+		annotation SummarizationSetBy = Automatic
+
+	column day_type
+		dataType: string
+		lineageTag: be1e1507-0e12-44bf-a5d7-115e5fcc0c95
+		summarizeBy: none
+		sourceColumn: day_type
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Calendar = m
+		mode: import
+		source =
+				let
+				    AllDates = List.RemoveNulls(
+				        List.Combine({
+				            Predictions[target_date_utc],
+				            Observations[observation_date_utc],
+				            RecentHistory[observation_date_utc]
+				        })
+				    ),
+				
+				    StartDate = Date.StartOfYear(
+				        List.Min(AllDates)
+				    ),
+				
+				    EndDate = Date.EndOfYear(
+				        List.Max(AllDates)
+				    ),
+				
+				    NumberOfDays = Duration.Days(
+				        EndDate - StartDate
+				    ) + 1,
+				
+				    DateList = List.Dates(
+				        StartDate,
+				        NumberOfDays,
+				        #duration(1, 0, 0, 0)
+				    ),
+				
+				    CreateTable = Table.FromList(
+				        DateList,
+				        Splitter.SplitByNothing(),
+				        {"date"}
+				    ),
+				
+				    ChangedType = Table.TransformColumnTypes(
+				        CreateTable,
+				        {{"date", type date}}
+				    ),
+				
+				    AddYear = Table.AddColumn(
+				        ChangedType,
+				        "year",
+				        each Date.Year([date]),
+				        Int64.Type
+				    ),
+				
+				    AddQuarter = Table.AddColumn(
+				        AddYear,
+				        "quarter",
+				        each Date.QuarterOfYear([date]),
+				        Int64.Type
+				    ),
+				
+				    AddMonthNumber = Table.AddColumn(
+				        AddQuarter,
+				        "month_number",
+				        each Date.Month([date]),
+				        Int64.Type
+				    ),
+				
+				    AddMonthName = Table.AddColumn(
+				        AddMonthNumber,
+				        "month_name",
+				        each Date.MonthName([date], "es-ES"),
+				        type text
+				    ),
+				
+				    AddYearMonth = Table.AddColumn(
+				        AddMonthName,
+				        "year_month",
+				        each Date.ToText([date], "yyyy-MM"),
+				        type text
+				    ),
+				
+				    AddDay = Table.AddColumn(
+				        AddYearMonth,
+				        "day",
+				        each Date.Day([date]),
+				        Int64.Type
+				    ),
+				
+				    AddDayOfWeek = Table.AddColumn(
+				        AddDay,
+				        "day_of_week",
+				        each Date.DayOfWeek([date], Day.Monday) + 1,
+				        Int64.Type
+				    ),
+				
+				    AddDayName = Table.AddColumn(
+				        AddDayOfWeek,
+				        "day_name",
+				        each Date.DayOfWeekName([date], "es-ES"),
+				        type text
+				    ),
+				
+				    AddWeekend = Table.AddColumn(
+				        AddDayName,
+				        "is_weekend",
+				        each [day_of_week] >= 6,
+				        type logical
+				    ),
+				
+				    AddDayType = Table.AddColumn(
+				        AddWeekend,
+				        "day_type",
+				        each
+				            if [is_weekend] then "Fin de semana"
+				            else "Entre semana",
+				        type text
+				    )
+				
+				in
+				    AddDayType
+
+	annotation PBI_NavigationStepName = Navegación
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,82 @@
+relationship 517ce865-05b4-4a92-ad9a-d6511a22debb
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Predictions.generated_at_utc
+	toColumn: LocalDateTable_703bb16f-c5ad-47d6-9974-8d976d5fdf90.Date
+
+relationship 14cd886d-8df4-4c1b-9ca1-1604192ddf38
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Predictions.last_observation_utc
+	toColumn: LocalDateTable_043e6d72-15f6-4460-9cf5-ab262aa98923.Date
+
+relationship 2b069a21-3bb2-4e75-be56-fd31f3fafb68
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Predictions.target_datetime_utc
+	toColumn: LocalDateTable_bf6ea8b9-80fb-4656-b73f-9b72e70442c0.Date
+
+relationship 5d431517-145a-4572-ae28-07125504254a
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Predictions.evaluated_at_utc
+	toColumn: LocalDateTable_663b9bbe-3911-469a-bf51-c2fd98732c87.Date
+
+relationship 8389913a-9fc4-4363-bf7f-1c8e88839e02
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Predictions.generation_hour_utc
+	toColumn: LocalDateTable_bdeb0209-72fc-4836-a3c5-415430f8394e.Date
+
+relationship 1c88b137-a986-4044-b037-eee0ab16c6c3
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Observations.datetime_utc
+	toColumn: LocalDateTable_ccfbf15f-f20e-4f12-acea-f4a7c8bb1f23.Date
+
+relationship e2fe4385-8b4f-4d82-8da6-9d9a5a1693f0
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Observations.retrieved_at_utc
+	toColumn: LocalDateTable_755e859e-93c9-414a-9b99-7e56eeae9723.Date
+
+relationship 17c58604-c4ba-46b7-b6ba-ee00be621e42
+	joinOnDateBehavior: datePartOnly
+	fromColumn: RecentHistory.datetime_utc
+	toColumn: LocalDateTable_850a79f1-0813-4e84-b868-ff7652971e92.Date
+
+relationship 64703ef1-46f0-4eac-89d2-4b9f519611e4
+	joinOnDateBehavior: datePartOnly
+	fromColumn: RecentHistory.retrieved_at_utc
+	toColumn: LocalDateTable_9734dccd-704c-4a4e-8977-e56136bd0d6b.Date
+
+relationship 70fd8d3a-c1a9-4e46-ab54-9d4503d90240
+	joinOnDateBehavior: datePartOnly
+	fromColumn: ServiceStatus.started_at_utc
+	toColumn: LocalDateTable_cb762761-ddf0-441c-908c-a026b5483515.Date
+
+relationship 92b6050a-8b36-4e36-b388-43ad6128738c
+	joinOnDateBehavior: datePartOnly
+	fromColumn: ServiceStatus.stopped_at_utc
+	toColumn: LocalDateTable_8b522f7c-6dc9-45b9-88ad-13435a562831.Date
+
+relationship 574f39a6-f9fd-4826-81c5-9c4d03fa9ce7
+	joinOnDateBehavior: datePartOnly
+	fromColumn: ServiceStatus.last_attempt_utc
+	toColumn: LocalDateTable_a6398fb1-0673-4c0d-b27e-4d3b39c76f47.Date
+
+relationship efa6b4b6-350d-4635-bc3b-dea79bb09108
+	joinOnDateBehavior: datePartOnly
+	fromColumn: ServiceStatus.last_success_utc
+	toColumn: LocalDateTable_7aed0541-7d48-4526-970a-de9b83216ef0.Date
+
+relationship 2bbcd477-84d2-45ef-98c8-050696a9b17a
+	joinOnDateBehavior: datePartOnly
+	fromColumn: ServiceStatus.heartbeat_utc
+	toColumn: LocalDateTable_e8a53bd4-35cc-4d9a-b5cc-25edf2e798d6.Date
+
+relationship e2d79a4d-6829-3f0c-8432-d23abaab2283
+	fromColumn: Predictions.target_date_utc
+	toColumn: Calendar.date
+
+relationship 2c75cc80-2968-963c-7de2-b88f5c132c6d
+	fromColumn: Observations.observation_date_utc
+	toColumn: Calendar.date
+
+relationship fc1da91a-758e-b284-8b20-a2cec441a164
+	fromColumn: RecentHistory.observation_date_utc
+	toColumn: Calendar.date
+
