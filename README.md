@@ -669,7 +669,7 @@ The persistent volume preserves the database when containers are removed and rec
 
 The application has been successfully tested on Windows and Linux (AMD64) using Docker.
 
-All 13 automated tests passed in both environments. Container recreation and database persistence have also been validated.
+The v1.0.0 suite (13 tests) passed in both environments. The v1.1.0 suite has 30 tests (27 offline plus 3 opt-in live ENTSO-E tests); all 30 pass on Windows, the offline suite also passes inside the Docker container (Docker Desktop, WSL 2) and in GitHub Actions on Linux. Container recreation and database persistence have also been validated.
 
 ---
 
@@ -738,7 +738,7 @@ Validation completed on December 5, 2026:
 - Successful recursive, direct and hybrid forecasting.
 - Automatic Power BI dataset exports.
 - Persistent storage validated across container recreations.
-- All 13 automated tests passed.
+- All 13 automated tests of the v1.0.0 suite passed.
 
 ### Validation Results
 
@@ -748,7 +748,7 @@ Validation completed on December 5, 2026:
 | Windows production environment | ✅ Passed |
 | Linux Docker environment (AMD64) | ✅ Passed |
 | Clean installation from GitHub | ✅ Passed |
-| Automated test suite | ✅ 13/13 passed |
+| Automated test suite | ✅ 30/30 passed (v1.1.0, including live ENTSO-E tests); 13/13 in v1.0.0 |
 | Database persistence | ✅ Passed |
 | Power BI integration | ✅ Passed |
 
