@@ -1,0 +1,11 @@
+# Streamlit Community Cloud: dependencies of the read-only dashboard
+# (cloud/streamlit_app.py). Same pins as requirements-prod.txt; no models,
+# scikit-learn or ENTSO-E client needed.
+numpy==2.5.5
+pandas==3.1.1
+pyarrow==26.0.1
+tzdata==2026.6
+requests==2.34.2
+urllib3==2.8.0
+streamlit==1.67.0
+plotly==7.1.0

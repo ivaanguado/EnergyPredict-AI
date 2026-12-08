@@ -4,6 +4,25 @@ All notable changes to EnergyPredict AI are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project follows [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Cloud deployment prepared, inactive until enabled by repository variables:
+  hourly GitHub Actions worker (`cloud-worker.yml`) with SHA-256-checked models
+  and GPG-encrypted SQLite state, and a read-only Streamlit Community Cloud
+  dashboard (`cloud/streamlit_app.py`) without models, database or token.
+- `energypredict.publishing`: public bundle with separate tiers (own
+  predictions without actual values, aggregated metrics with a minimum of 24
+  distinct hours per group, and licence-gated ENTSO-E observations), a
+  manifest with checksums and attribution, and a verified remote reader.
+- Hardened cloud worker: encrypted state handled by `scripts/cloud/state.sh`
+  (integrity checks; failures never overwrite state), file allowlist for the
+  pushed branches, secrets limited to the steps that need them, actions pinned
+  to SHAs, a single concurrent run; enforced by `tests/test_cloud_deployment.py`.
+- `docs/cloud-deployment.md`: architecture, secrets, ENTSO-E licence status,
+  activation checklist and operation.
+
 ## [1.1.0] - 2026-12-08
 
 Models, forecasting logic and data pipeline are unchanged from v1.0.0; the

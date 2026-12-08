@@ -1,0 +1,2 @@
+# Shell scripts run under bash (GitHub Actions, Git Bash): keep LF endings.
+*.sh text eol=lf

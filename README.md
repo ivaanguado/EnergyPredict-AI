@@ -418,9 +418,11 @@ EnergyPredict-AI/
 ├── scripts/                      # offline ENTSO-E experiments
 │   └── powerbi/                  # PBIP generator, Desktop/MCP helper, page capture
 ├── legacy/                       # abandoned REE / ESIOS ingestion
-├── .github/workflows/ci.yml
+├── .github/workflows/            # ci.yml, cloud-worker.yml (scheduled demo worker)
+├── cloud/                        # read-only Streamlit Community Cloud dashboard
 ├── docs/
 │   ├── images/
+│   ├── cloud-deployment.md       # public demo: Actions worker + Streamlit Cloud
 │   └── local-tls-certificate.md  # SSL behind antivirus HTTPS inspection (venv + Docker)
 │
 ├── predict.py
@@ -674,6 +676,12 @@ The v1.0.0 suite (13 tests) passed in both environments. The v1.1.0 suite has 30
 ---
 
 
+## ☁️ Public Cloud Demo (prepared)
+
+A zero-cost public demo is prepared but **not active** while authorisation to re-use the data is pending from Red Eléctrica: an hourly GitHub Actions workflow runs the worker with the published models, keeps the SQLite state encrypted in a `worker-state` branch and publishes a bundle with separate tiers (own predictions, aggregated metrics and, only after the ENTSO-E licence is confirmed, original observations). A read-only Streamlit Community Cloud app (`cloud/streamlit_app.py`) displays it without models, database or API token. Setup, secrets, licence status and activation checklist: [docs/cloud-deployment.md](docs/cloud-deployment.md).
+
+---
+
 ## 🧪 Testing and Validation
 
 The project includes automated tests for:
@@ -765,7 +773,7 @@ These results demonstrate that EnergyPredict AI can be installed and executed in
 - The current forecasting pipeline does not incorporate external weather forecasts.
 - Power BI requires a data refresh to display updated CSV contents.
 - Continuous service operation requires an active execution environment.
-- Public cloud deployment is currently deferred due to free-tier infrastructure availability. The application is fully containerized and ready for local Docker deployment.
+- Public cloud deployment is prepared (Streamlit Community Cloud + GitHub Actions) but not active: ENTSO-E referred the re-use request to the data provider, and authorisation has been requested from Red Eléctrica (pending); see [docs/cloud-deployment.md](docs/cloud-deployment.md). Local Docker deployment is fully supported.
 
 ---
 

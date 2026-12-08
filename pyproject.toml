@@ -55,3 +55,4 @@ select = ["E", "F", "W", "I"]
 [tool.ruff.lint.per-file-ignores]
 # Streamlit entry point: src/ and the root must be on sys.path before importing.
 "app/dashboard.py" = ["E402"]
+"cloud/streamlit_app.py" = ["E402"]
