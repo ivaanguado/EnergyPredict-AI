@@ -421,7 +421,7 @@ EnergyPredict-AI/
 ├── .github/workflows/ci.yml
 ├── docs/
 │   ├── images/
-│   └── local-tls-certificate.md  # SSL behind antivirus HTTPS inspection
+│   └── local-tls-certificate.md  # SSL behind antivirus HTTPS inspection (venv + Docker)
 │
 ├── predict.py
 ├── pyproject.toml
@@ -630,6 +630,8 @@ EnergyPredict AI supports containerized execution using Docker and Docker Compos
 ```bash
 docker compose up -d --build
 ```
+
+> **Antivirus HTTPS inspection?** If the build fails at `pip install` with `CERTIFICATE_VERIFY_FAILED` (for example with Norton Web/Mail Shield), copy `compose.override.example.yaml` to `compose.override.yaml`, which is ignored by git. Compose then passes the local CA bundle to pip as an optional build secret and to the containers at runtime, with verification still enabled. See [docs/local-tls-certificate.md](docs/local-tls-certificate.md#4-docker-optional).
 
 Open the dashboard at:
 

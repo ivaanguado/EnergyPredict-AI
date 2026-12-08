@@ -28,6 +28,10 @@ published models (`models-v1.0.0`) remain valid.
   version source (`energypredict.__version__`).
 - `docs/local-tls-certificate.md`: how to trust an antivirus HTTPS-inspection
   root inside the virtual environment, keeping SSL verification enabled.
+- Optional `local_ca` Docker build secret (pip trusts a local CA bundle while
+  installing; not stored in the image) and `compose.override.example.yaml`, a
+  git-ignored local override that supplies the bundle at build and run time
+  behind antivirus HTTPS inspection. Builds without it are unchanged.
 - Power BI report v1.1 as a Power BI Project (`powerbi/EnergyPredict_AI_v1.1/`,
   PBIR + TMDL): six pages (Predicción, Comparativa, Rendimiento, Benchmark,
   Demanda, Servicio) with the dashboard's visual identity, a new Benchmark page

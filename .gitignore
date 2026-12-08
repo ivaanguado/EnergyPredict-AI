@@ -239,3 +239,7 @@ data/database/
 data/exports/
 
 .venv-prod/
+
+# Local Docker Compose override (e.g. antivirus CA bundle);
+# template: compose.override.example.yaml
+compose.override.yaml

@@ -1,0 +1,30 @@
+# Local Docker override for machines whose antivirus inspects HTTPS
+# (for example Norton Web/Mail Shield). Copy it to compose.override.yaml,
+# which git ignores and Docker Compose loads automatically:
+#
+#   copy compose.override.example.yaml compose.override.yaml
+#
+# It reuses the venv CA bundle (public CAs + antivirus root) built in
+# docs/local-tls-certificate.md. TLS verification stays enabled:
+# - build: pip trusts the bundle through the optional "local_ca" build secret,
+#   which is not stored in the image;
+# - runtime: the bundle is mounted read-only and REQUESTS_CA_BUNDLE points to it.
+# Regenerate the bundle after recreating .venv or upgrading certifi.
+
+x-local-ca: &local-ca
+  build:
+    secrets:
+      - local_ca
+  environment:
+    REQUESTS_CA_BUNDLE: /etc/energypredict/ca-bundle.pem
+  volumes:
+    - ./.venv/ssl/energypredict-ca-bundle.pem:/etc/energypredict/ca-bundle.pem:ro
+
+services:
+  initialize: *local-ca
+  dashboard: *local-ca
+  worker: *local-ca
+
+secrets:
+  local_ca:
+    file: ./.venv/ssl/energypredict-ca-bundle.pem
