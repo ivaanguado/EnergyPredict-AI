@@ -1,0 +1,25 @@
+table EstadoPredicciones
+	lineageTag: 047e7d1c-1dfa-4968-a3c2-2ddf134a758f
+
+	column Estado
+		lineageTag: d66bf3a0-f220-4806-9d83-1ee8febde5cf
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Estado]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition EstadoPredicciones = calculated
+		mode: import
+		source =
+				
+				DATATABLE(
+				    "Estado", STRING,
+				    {
+				        {"Evaluadas"},
+				        {"Pendientes"}
+				    }
+				)
+
+	annotation PBI_Id = 55bab02f7173455f8755a7d100f9ce20
+

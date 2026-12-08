@@ -1,466 +1,536 @@
-
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
-
-
 /* =========================================================
-   VARIABLES
+   EnergyPredict AI · design system (tema oscuro)
    ========================================================= */
 
 :root {
-    --bg: #080d14;
-    --surface: #111923;
-    --surface-light: #16212d;
-    --border: #263341;
-    --text: #f0f5f8;
-    --muted: #91a0af;
-    --accent: #b4f75a;
-    --blue: #58a6ff;
-    --negative: #f87171;
+    --ep-bg: #0a0e16;
+    --ep-surface: #111723;
+    --ep-surface-2: #161e2d;
+    --ep-border: #222b3b;
+    --ep-border-strong: #2e3a4f;
+    --ep-text: #e7ebf2;
+    --ep-muted: #8a94a6;
+    --ep-subtle: #5d677a;
+    --ep-accent: #3ddc97;
+    --ep-accent-soft: rgba(61, 220, 151, 0.12);
+    --ep-info: #8ab4ff;
+    --ep-warn: #f5b94a;
+    --ep-error: #f47174;
+    --ep-violet: #c08cff;
+    --ep-radius: 14px;
+    --ep-radius-sm: 10px;
 }
 
-
-/* =========================================================
-   CONFIGURACIÓN GENERAL
-   ========================================================= */
-
-html,
-body,
-[class*="css"] {
-    font-family: 'DM Sans', sans-serif;
-}
+/* ---------- Estructura y cromo de Streamlit ---------- */
 
 .stApp {
-    background: var(--bg);
-    color: var(--text);
+    background:
+        radial-gradient(1200px 500px at 10% -10%, rgba(61, 220, 151, 0.06), transparent 60%),
+        radial-gradient(900px 400px at 100% 0%, rgba(138, 180, 255, 0.05), transparent 60%),
+        var(--ep-bg);
 }
 
 [data-testid="stHeader"] {
     background: transparent;
+    height: 2.75rem;
 }
 
-.block-container {
-    max-width: 1800px;
-    width: 100%;
-    padding-top: 2.5rem;
-    padding-bottom: 3rem;
-    padding-left: 3rem;
-    padding-right: 3rem;
+[data-testid="stDecoration"],
+[data-testid="stMainMenu"],
+[data-testid="stStatusWidget"] {
+    display: none !important;
 }
 
-h1,
-h2,
-h3 {
-    font-family: 'Space Grotesk', sans-serif;
-    letter-spacing: -0.04em;
+[data-testid="stMainBlockContainer"] {
+    max-width: 1320px;
+    padding: 2.25rem 2.25rem 4rem;
 }
-
-
-/* =========================================================
-   BARRA LATERAL
-   ========================================================= */
 
 [data-testid="stSidebar"] {
-    background: #0e151e;
-    border-right: 1px solid var(--border);
+    border-right: 1px solid var(--ep-border);
 }
 
-.brand {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 1.55rem;
-    font-weight: 700;
-    letter-spacing: -0.05em;
-    margin-bottom: 1.5rem;
+[data-testid="stSidebarContent"] {
+    padding-top: 0.25rem;
 }
 
-.brand span {
-    color: var(--accent);
+[data-testid="stSidebarUserContent"] {
+    padding-top: 0.5rem;
 }
 
-.brand-subtitle {
-    font-family: 'DM Sans', sans-serif;
-    color: var(--muted);
-    font-size: .59rem;
-    font-weight: 600;
-    letter-spacing: .16em;
-    margin-top: .5rem;
+hr {
+    border-color: var(--ep-border) !important;
+    margin: 1rem 0 !important;
 }
 
-.sidebar-info {
-    background: rgba(255, 255, 255, .025);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 1rem;
+/* ---------- Tipografía ---------- */
+
+.stApp,
+.stApp p,
+.stApp label,
+.stApp input,
+.stApp button,
+.stApp textarea {
+    font-feature-settings: "cv11", "ss01";
 }
 
-.sidebar-info-label {
-    color: var(--muted);
-    font-size: .65rem;
-    font-weight: 700;
-    letter-spacing: .1em;
-    margin-bottom: .35rem;
+[data-testid="stCaptionContainer"],
+.stCaption {
+    color: var(--ep-muted) !important;
 }
 
-.sidebar-info-value {
-    color: var(--text);
-    font-size: .82rem;
-    line-height: 1.5;
-    margin-bottom: 1.1rem;
-}
+/* ---------- Marca ---------- */
 
-.sidebar-info-value:last-child {
-    margin-bottom: 0;
-}
-
-
-/* =========================================================
-   ENCABEZADO
-   ========================================================= */
-
-.dashboard-topbar {
+.ep-brand {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 1rem;
-    margin-bottom: 1rem;
+    gap: 0.65rem;
+    padding: 0.25rem 0 0.75rem;
 }
 
-.eyebrow {
-    color: var(--accent);
-    font-size: .72rem;
+.ep-brand-mark {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    color: #06120c;
+    background: linear-gradient(135deg, var(--ep-accent), #9ff0c9);
+    box-shadow: 0 6px 18px rgba(61, 220, 151, 0.25);
+}
+
+.ep-brand-name {
     font-weight: 700;
-    letter-spacing: .16em;
+    font-size: 1.02rem;
+    letter-spacing: -0.01em;
+    color: var(--ep-text);
+    line-height: 1.1;
+}
+
+.ep-brand-sub {
+    font-size: 0.7rem;
+    color: var(--ep-muted);
+    letter-spacing: 0.04em;
+}
+
+.ep-side-label {
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
+    color: var(--ep-subtle);
+    margin: 0.35rem 0 0.5rem;
 }
 
-.hero {
-    padding: .25rem 0 1.75rem;
+/* ---------- Cabecera de página ---------- */
+
+.ep-page-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin: 0 0 0.25rem;
 }
 
-.hero h1 {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: clamp(1.9rem, 3.2vw, 3rem);
+.ep-page-header h1 {
+    font-size: 1.75rem;
     font-weight: 700;
-    letter-spacing: -.055em;
-    line-height: 1.15;
-    margin: .5rem 0 .8rem;
-    padding: 0;
-}
-
-.hero p {
-    color: var(--muted);
-    font-size: .95rem;
-    line-height: 1.6;
+    letter-spacing: -0.025em;
+    color: var(--ep-text);
     margin: 0;
+    padding: 0;
+    line-height: 1.2;
 }
 
-.update-time {
-    color: #6f8092;
-    font-size: .75rem;
-    margin-top: 1rem;
+.ep-page-header p {
+    color: var(--ep-muted);
+    margin: 0.35rem 0 0;
+    font-size: 0.95rem;
 }
 
+.ep-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
 
-/* =========================================================
-   ESTADO DE CONEXIÓN
-   ========================================================= */
+/* ---------- Indicadores de estado ---------- */
 
-.connection-status {
+.ep-pill {
     display: inline-flex;
     align-items: center;
-    gap: .5rem;
-    border: 1px solid var(--border);
-    border-radius: 30px;
-    padding: .45rem .85rem;
-    font-size: .72rem;
-    font-weight: 600;
+    gap: 0.45rem;
+    padding: 0.32rem 0.7rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--ep-text);
+    background: var(--ep-surface);
+    border: 1px solid var(--ep-border);
     white-space: nowrap;
 }
 
-.connection-status.online {
-    color: var(--accent);
-    background: rgba(180, 247, 90, .055);
-    border-color: rgba(180, 247, 90, .18);
-}
-
-.connection-status.waiting {
-    color: var(--muted);
-    background: rgba(145, 160, 175, .05);
-}
-
-.connection-status.error {
-    color: var(--negative);
-    background: rgba(248, 113, 113, .06);
-    border-color: rgba(248, 113, 113, .2);
-}
-
-.status-dot {
+.ep-dot {
     width: 7px;
     height: 7px;
-    background: currentColor;
     border-radius: 50%;
-    flex-shrink: 0;
+    background: var(--ep-subtle);
+    flex: none;
 }
 
-.online .status-dot {
-    box-shadow: 0 0 9px rgba(180, 247, 90, .5);
+.ep-ok .ep-dot { background: var(--ep-accent); box-shadow: 0 0 0 3px rgba(61, 220, 151, 0.18); animation: ep-pulse 2.4s infinite; }
+.ep-warn .ep-dot { background: var(--ep-warn); box-shadow: 0 0 0 3px rgba(245, 185, 74, 0.18); }
+.ep-error .ep-dot { background: var(--ep-error); box-shadow: 0 0 0 3px rgba(244, 113, 116, 0.18); }
+.ep-info .ep-dot { background: var(--ep-info); box-shadow: 0 0 0 3px rgba(138, 180, 255, 0.18); }
+
+@keyframes ep-pulse {
+    0%, 100% { box-shadow: 0 0 0 3px rgba(61, 220, 151, 0.18); }
+    50% { box-shadow: 0 0 0 6px rgba(61, 220, 151, 0.04); }
 }
 
+/* ---------- Secciones ---------- */
 
-/* =========================================================
-   TARJETAS DE MÉTRICAS
-   ========================================================= */
+.ep-section {
+    margin: 1.6rem 0 0.6rem;
+}
 
-.metric-card {
-    box-sizing: border-box;
+.ep-section h2 {
+    font-size: 1.02rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--ep-text);
+    margin: 0;
+    padding: 0;
+}
+
+.ep-section p {
+    font-size: 0.85rem;
+    color: var(--ep-muted);
+    margin: 0.2rem 0 0;
+}
+
+/* ---------- Tarjetas de indicadores ---------- */
+
+.ep-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(var(--ep-min, 210px), 100%), 1fr));
+    gap: 0.85rem;
+    margin: 0.5rem 0 0.25rem;
+}
+
+.ep-kpi {
     position: relative;
+    padding: 1rem 1.1rem 0.95rem;
+    border-radius: var(--ep-radius);
+    background: linear-gradient(180deg, var(--ep-surface-2), var(--ep-surface));
+    border: 1px solid var(--ep-border);
     overflow: hidden;
-
-    background: linear-gradient(
-        145deg,
-        #16212d 0%,
-        #101821 100%
-    );
-
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 1.25rem;
-    min-height: 180px;
-
-    transition:
-        border-color .2s ease,
-        transform .2s ease,
-        box-shadow .2s ease;
+    transition: border-color 0.2s ease, transform 0.2s ease;
 }
 
-.metric-card:hover {
-    border-color: #435468;
-    transform: translateY(-3px);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, .15);
+.ep-kpi:hover {
+    border-color: var(--ep-border-strong);
+    transform: translateY(-1px);
 }
 
-.metric-top {
+.ep-kpi::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 2px;
+    background: var(--ep-kpi-color, var(--ep-border-strong));
+    opacity: 0.9;
+}
+
+.ep-kpi-head {
     display: flex;
+    align-items: center;
     justify-content: space-between;
-    align-items: center;
-    gap: .5rem;
+    gap: 0.5rem;
 }
 
-.metric-label {
-    color: var(--muted);
-    font-size: .78rem;
+.ep-kpi-label {
+    font-size: 0.78rem;
     font-weight: 500;
-    line-height: 1.4;
+    color: var(--ep-muted);
 }
 
-.metric-icon {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    flex-shrink: 0;
-
-    width: 38px;
-    height: 38px;
-    border-radius: 10px;
-
-    color: var(--accent);
-    background: rgba(180, 247, 90, .07);
+.ep-kpi-icon {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    color: var(--ep-kpi-color, var(--ep-muted));
+    background: color-mix(in srgb, var(--ep-kpi-color, #8a94a6) 13%, transparent);
 }
 
-.metric-icon.blue {
-    color: var(--blue);
-    background: rgba(88, 166, 255, .08);
-}
-
-.metric-icon.negative {
-    color: var(--negative);
-    background: rgba(248, 113, 113, .08);
-}
-
-.metric-icon.neutral {
-    color: var(--muted);
-    background: rgba(145, 160, 175, .07);
-}
-
-.metric-value {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: clamp(1.45rem, 2.3vw, 2.3rem);
-    font-weight: 700;
-    letter-spacing: -.05em;
-    color: var(--text);
-    line-height: 1.2;
-    margin-top: 1.1rem;
+.ep-kpi-value {
+    margin-top: 0.55rem;
+    font-size: 1.65rem;
+    font-weight: 650;
+    letter-spacing: -0.025em;
+    color: var(--ep-text);
     font-variant-numeric: tabular-nums;
+    line-height: 1.15;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
-.metric-value span {
-    color: var(--muted);
-    font-family: 'DM Sans', sans-serif;
-    font-size: .85rem;
+.ep-unit {
+    margin-left: 0.3rem;
+    font-size: 0.85rem;
     font-weight: 500;
+    color: var(--ep-muted);
     letter-spacing: 0;
 }
 
-.metric-description {
-    color: var(--muted);
-    font-size: .7rem;
-    line-height: 1.5;
-    margin-top: .8rem;
+.ep-kpi-caption {
+    margin-top: 0.35rem;
+    font-size: 0.78rem;
+    color: var(--ep-muted);
+    min-height: 1.1em;
 }
 
-.metric-description.positive {
-    color: var(--accent);
+.ep-kpi-ok { --ep-kpi-color: var(--ep-accent); }
+.ep-kpi-info { --ep-kpi-color: var(--ep-info); }
+.ep-kpi-warn { --ep-kpi-color: var(--ep-warn); }
+.ep-kpi-error { --ep-kpi-color: var(--ep-error); }
+.ep-kpi-violet { --ep-kpi-color: var(--ep-violet); }
+.ep-kpi-error .ep-kpi-caption { color: var(--ep-error); }
+
+/* ---------- Tarjetas de información ---------- */
+
+.ep-card {
+    padding: 1rem 1.1rem;
+    border-radius: var(--ep-radius);
+    background: var(--ep-surface);
+    border: 1px solid var(--ep-border);
+    height: 100%;
 }
 
-.metric-description.negative {
-    color: var(--negative);
-}
-
-
-/* =========================================================
-   SECCIONES
-   ========================================================= */
-
-.section-heading {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 1.35rem;
-    font-weight: 600;
-    letter-spacing: -.035em;
-    margin: 1.6rem 0 .3rem;
-}
-
-.section-description {
-    color: var(--muted);
-    font-size: .8rem;
-    margin-bottom: 1rem;
-}
-
-
-/* =========================================================
-   GRÁFICAS Y TABLAS
-   ========================================================= */
-
-[data-testid="stPlotlyChart"] {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: .5rem;
-    overflow: hidden;
-}
-
-[data-testid="stDataFrame"] {
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    overflow: hidden;
-}
-
-
-/* =========================================================
-   CONTROLES
-   ========================================================= */
-
-[data-testid="stButton"] button[kind="primary"] {
-    background: var(--accent);
-    color: #101810;
-    border: none;
-    border-radius: 10px;
-    font-weight: 700;
-    min-height: 44px;
-    transition: background .2s ease;
-}
-
-[data-testid="stButton"] button[kind="primary"]:hover {
-    background: #cbff83;
-    color: #101810;
-}
-
-[data-testid="stSelectbox"] > div {
-    border-radius: 10px;
-}
-
-
-/* =========================================================
-   ESTADO SIN PREDICCIONES
-   ========================================================= */
-
-.empty-state {
-    background: var(--surface);
-    border: 1px dashed var(--border);
-    border-radius: 16px;
-    padding: 4rem 2rem;
-    text-align: center;
-}
-
-.empty-icon {
+.ep-card-title {
     display: flex;
     align-items: center;
-    justify-content: center;
-
-    width: 60px;
-    height: 60px;
-
-    background: rgba(180, 247, 90, .07);
-    border: 1px solid rgba(180, 247, 90, .15);
-    border-radius: 18px;
-
-    font-size: 1.6rem;
-    margin: 0 auto 1.25rem;
-}
-
-.empty-title {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 1.3rem;
+    gap: 0.5rem;
+    font-size: 0.85rem;
     font-weight: 600;
-    margin-bottom: .7rem;
+    color: var(--ep-text);
+    margin-bottom: 0.6rem;
 }
 
-.empty-description {
-    color: var(--muted);
-    font-size: .85rem;
-    line-height: 1.7;
-    max-width: 420px;
-    margin: 0 auto;
+.ep-card-icon {
+    color: var(--ep-accent);
+    display: inline-flex;
 }
 
+.ep-info-list {
+    display: flex;
+    flex-direction: column;
+}
 
-/* =========================================================
-   RESPONSIVE
-   ========================================================= */
+.ep-info-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.42rem 0;
+    border-bottom: 1px dashed var(--ep-border);
+    font-size: 0.82rem;
+}
 
-@media (max-width: 1100px) {
-    .metric-card {
-        padding: 1rem;
-        min-height: 175px;
+.ep-info-row:last-child {
+    border-bottom: none;
+}
+
+.ep-info-row span {
+    color: var(--ep-muted);
+    white-space: nowrap;
+}
+
+.ep-info-row strong {
+    color: var(--ep-text);
+    font-weight: 500;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+/* ---------- Estado vacío ---------- */
+
+.ep-empty {
+    text-align: center;
+    padding: 3rem 1.5rem;
+    border-radius: var(--ep-radius);
+    border: 1px dashed var(--ep-border-strong);
+    background: rgba(17, 23, 35, 0.6);
+    margin-top: 0.5rem;
+}
+
+.ep-empty-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    color: var(--ep-accent);
+    background: var(--ep-accent-soft);
+    margin-bottom: 0.9rem;
+}
+
+.ep-empty-title {
+    font-weight: 600;
+    font-size: 1.05rem;
+    color: var(--ep-text);
+}
+
+.ep-empty-text {
+    max-width: 460px;
+    margin: 0.4rem auto 0;
+    color: var(--ep-muted);
+    font-size: 0.88rem;
+}
+
+/* ---------- Widgets ---------- */
+
+[data-testid="stVerticalBlockBorderWrapper"] {
+    border-radius: var(--ep-radius);
+}
+
+.stButton > button,
+.stDownloadButton > button {
+    border-radius: var(--ep-radius-sm);
+    font-weight: 600;
+    min-height: 2.6rem;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+}
+
+.stButton > button[kind="primary"] {
+    color: #06120c;
+    background: linear-gradient(135deg, var(--ep-accent), #6fe8b4);
+    border: none;
+    box-shadow: 0 6px 18px rgba(61, 220, 151, 0.22);
+}
+
+.stButton > button[kind="primary"]:hover {
+    filter: brightness(1.06);
+    transform: translateY(-1px);
+}
+
+.stButton > button[kind="primary"]:disabled {
+    background: var(--ep-surface-2);
+    color: var(--ep-subtle);
+    box-shadow: none;
+}
+
+[data-testid="stWidgetLabel"] p {
+    font-size: 0.8rem !important;
+    font-weight: 500;
+    color: var(--ep-muted);
+}
+
+/* Navegación principal (segmented control) */
+
+.st-key-nav [data-testid="stButtonGroup"] {
+    width: 100%;
+}
+
+.st-key-nav [data-testid="stButtonGroup"] > div {
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    padding: 0.3rem;
+    border-radius: 12px;
+    background: var(--ep-surface);
+    border: 1px solid var(--ep-border);
+    width: fit-content;
+    max-width: 100%;
+}
+
+.st-key-nav button {
+    border: none !important;
+    border-radius: 9px !important;
+    background: transparent !important;
+    color: var(--ep-muted) !important;
+    font-weight: 500;
+    min-height: 2.2rem;
+    padding: 0 0.95rem !important;
+}
+
+.st-key-nav button:hover {
+    color: var(--ep-text) !important;
+    background: var(--ep-surface-2) !important;
+}
+
+.st-key-nav button[kind="segmented_controlActive"] {
+    color: var(--ep-text) !important;
+    background: var(--ep-surface-2) !important;
+    box-shadow: inset 0 0 0 1px var(--ep-border-strong);
+}
+
+.st-key-nav button[kind="segmented_controlActive"] [data-testid="stIconMaterial"] {
+    color: var(--ep-accent);
+}
+
+/* Tablas, alertas y expanders */
+
+[data-testid="stDataFrame"] {
+    border: 1px solid var(--ep-border);
+    border-radius: var(--ep-radius-sm);
+    overflow: hidden;
+}
+
+[data-testid="stAlert"] {
+    border-radius: var(--ep-radius-sm);
+}
+
+[data-testid="stExpander"] details {
+    border-radius: var(--ep-radius-sm);
+    border-color: var(--ep-border);
+    background: var(--ep-surface);
+}
+
+[data-testid="stPlotlyChart"] {
+    padding: 0.6rem 0.6rem 0.2rem;
+    border-radius: var(--ep-radius);
+    background: var(--ep-surface);
+    border: 1px solid var(--ep-border);
+}
+
+.ep-footnote {
+    font-size: 0.75rem;
+    color: var(--ep-subtle);
+    margin-top: 0.4rem;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 900px) {
+    [data-testid="stMainBlockContainer"] {
+        padding: 1.25rem 1rem 3rem;
     }
 
-    .metric-label {
-        font-size: .72rem;
-    }
-
-    .metric-icon {
-        width: 32px;
-        height: 32px;
+    .ep-page-header h1 {
+        font-size: 1.4rem;
     }
 }
 
-@media (max-width: 768px) {
-    .block-container {
-        padding-top: 2rem;
-    }
-
-    .hero h1 {
-        font-size: 1.9rem;
-    }
-
-    .metric-card {
-        min-height: 155px;
-    }
-
-    .metric-value {
-        font-size: 1.9rem;
-    }
-
-    .dashboard-topbar {
+@media (max-width: 640px) {
+    .ep-page-header {
         align-items: flex-start;
+    }
+
+    .ep-kpi-value {
+        font-size: 1.4rem;
+    }
+
+    .st-key-nav button {
+        padding: 0 0.6rem !important;
+        font-size: 0.8rem;
+    }
+
+    .ep-pill {
+        font-size: 0.72rem;
     }
 }

@@ -9,7 +9,7 @@
 ![Streamlit](https://img.shields.io/badge/Streamlit-Dashboard-FF4B4B?logo=streamlit&logoColor=white)
 ![Power BI](https://img.shields.io/badge/Power%20BI-Analytics-F2C811?logo=powerbi&logoColor=black)
 ![SQLite](https://img.shields.io/badge/SQLite-Database-003B57?logo=sqlite)
-![Status](https://img.shields.io/badge/Status-v1.0.0-brightgreen)
+![Status](https://img.shields.io/badge/Status-v1.1.0-brightgreen)
 
 ---
 
@@ -29,7 +29,7 @@ Its objective is to demonstrate how artificial intelligence and data engineering
 - Three forecasting strategies based on Random Forest models.
 - Automatic prediction storage and evaluation.
 - Autonomous background service with fault tolerance.
-- Interactive Streamlit dashboards.
+- Dark, responsive Streamlit dashboard with forecasting, model comparison, production performance, out-of-sample benchmark and service status views.
 - Automated CSV exports for Power BI.
 - Business intelligence reports for demand analysis and operational monitoring.
 
@@ -156,34 +156,68 @@ The following results correspond to an initial operational evaluation containing
 
 Performance metrics continue to evolve as new predictions are generated and evaluated.
 
+### Out-of-sample benchmark (2025)
+
+A rolling-origin backtest compares the three forecasting strategies against two naive baselines under identical conditions:
+
+- **No leakage:** the published models (trained on 2024 data) are not refitted, and every test target belongs to 2025. Each forecast only uses demand observed up to its origin. A test rebuilds every input window from data truncated at the origin and checks that it is identical.
+- **Same conditions:** all five methods are scored on the same 5,939 hourly origins × 6 horizons (35,634 forecasts each).
+- **Baselines:** daily persistence `ŷ(t+h) = y(t+h−24)` and weekly persistence `ŷ(t+h) = y(t+h−168)`.
+- **Gaps:** ENTSO-E 2025 data has scattered missing hours. Gaps of up to 2 h are interpolated as model inputs only: they are never scored, and an origin is rejected if its own hour is interpolated, because that interpolation uses the next observation. Coverage is 67.8% of candidate origins with this filling and 44.6% without it. Without filling, the sample is heavily biased: May, September and October almost disappear. The method ranking is the same in both variants (hybrid skill +43.2% vs +41.9%).
+- **Significance:** Diebold-Mariano test with a one-week Newey-West bandwidth on the real time grid, plus a daily-means robustness check, using a Bonferroni correction across the 18 tests.
+
+| Method | MAE (MW) | RMSE (MW) | MAPE | Skill vs weekly persistence |
+|---|---:|---:|---:|---:|
+| Hybrid | 806 | 1,167 | 2.91% | +43.2% |
+| Direct | 817 | 1,178 | 2.95% | +42.5% |
+| Recursive | 851 | 1,246 | 3.07% | +40.0% |
+| Weekly persistence | 1,419 | 2,005 | 5.15% | — |
+| Daily persistence | 1,801 | 2,680 | 6.64% | −26.9% |
+
+All three models beat weekly persistence at every horizon. All 18 model-horizon pairs are significant in both versions of the test (largest p-value 7.3·10⁻⁵, below the 0.0028 Bonferroni threshold). The MAE of the direct and hybrid models grows from about 400 MW at +1 h to about 1,000 MW at +6 h.
+
+The full report is self-contained and works offline. It includes charts, a table for each horizon, coverage and sensitivity analysis, and a methodology section: [`reports/model_benchmark.html`](reports/model_benchmark.html). To regenerate it (requires `ENTSOE_API_TOKEN` and the models; no training):
+
+```cmd
+python -m energypredict.evaluation.benchmark --start 2025-01-01 --end 2026-01-01
+```
+
 ---
 
 ## 🖥️ Streamlit Application
 
-The interactive web application provides three main analytical views.
+The dashboard (v1.1.0) uses a dark, SaaS-style design system (`app/ui/`): KPI cards, interactive Plotly charts, top navigation and a responsive layout for desktop and mobile. Every view shows whether real ENTSO-E data is up to date (publication delay, loaded and interpolated hours) and the state of the autonomous service. The interface is in Spanish; times are shown in Europe/Madrid.
 
 ### Electricity Demand Forecasting
 
-- Historical electricity demand visualization.
-- Forecasting method selection.
-- Dynamic forecasting horizons.
-- Predicted demand and target timestamps.
-- Interactive time series charts.
-- Detailed hourly forecast results.
+- Forecasting method, horizon and history window in a single control panel.
+- Horizon limited automatically by the freshness of ENTSO-E data.
+- Observed vs. predicted demand chart and detailed hourly results.
+- Warnings when the displayed forecast no longer matches the settings or the latest data.
 
 ![Streamlit Forecasting Dashboard](docs/images/streamlit_prediction.png)
 
 ### Model Comparison
 
-Compare recursive, direct and hybrid forecasting strategies using the same input observations and target horizon.
+Compare recursive, direct and hybrid forecasting strategies using the same input observations and target horizon, including the maximum spread between methods.
 
 ![Streamlit Model Comparison](docs/images/streamlit_comparison.png)
 
 ### Model Performance
 
-Monitor evaluated predictions, pending predictions, error metrics and historical forecasting results.
+Monitor registered, evaluated and pending predictions, MAE/RMSE/MAPE, accuracy per method and the full prediction history, with filters by method, horizon and period.
 
 ![Streamlit Model Performance](docs/images/streamlit_performance.png)
+
+### Out-of-sample Benchmark
+
+Displays the benchmark results from `reports/benchmark_*.csv`: overall and per-horizon errors against the naive baselines, skill, coverage, Diebold-Mariano significance and gap-filling sensitivity. If the CSV files are missing, the view explains how to regenerate them instead of showing placeholder data.
+
+![Streamlit Benchmark](docs/images/streamlit_benchmark.png)
+
+### Service Status
+
+Live view (refreshed every 15 s) of the worker state, heartbeat, last cycle results, stored ENTSO-E history and the Power BI CSV exports.
 
 ---
 
@@ -219,59 +253,73 @@ The autonomous service can operate without an active Streamlit browser session, 
 
 ## 📊 Power BI Analytics
 
-EnergyPredict AI includes an interactive Power BI report organized into four analytical pages.
+EnergyPredict AI includes an interactive Power BI report with six pages that share the visual identity of the web dashboard (dark theme, one colour per forecasting strategy). It is stored as a Power BI Project (PBIP/PBIR + TMDL) in `powerbi/EnergyPredict_AI_v1.1/`, so every page, visual and measure is plain text under version control. The v1.0 report (`powerbi/EnergyPredict_AI.pbix`) is kept unchanged as a reference.
 
-### 1. Executive Overview
+### 1. Predicción
 
-A high-level overview of forecasting performance and electricity demand.
+Overview of the live forecasting service.
 
-- Total and evaluated predictions.
-- Overall forecasting error.
-- Historical data quality.
-- Electricity demand evolution.
-- Prediction source distribution.
+- Latest observed demand, total and evaluated predictions, MAPE and history quality.
+- Hourly observed demand for Spain (ENTSO-E).
+- MAPE by forecasting strategy and predictions by origin (automatic / manual).
+- Date range filter.
 
-![Executive Overview](docs/images/powerbi_overview.png)
+![Predicción](docs/images/powerbi_prediction.png)
 
-### 2. Model Performance
+### 2. Comparativa
 
-Detailed analysis of forecasting accuracy.
+Actual demand against the three forecasting strategies.
 
-- MAE, RMSE and MAPE indicators.
-- Error comparison by forecasting strategy.
-- Performance by forecasting horizon.
-- Prediction bias.
-- Interactive method, horizon and source filters.
+- Actual demand vs recursive, direct and hybrid forecasts per target hour.
+- MAE by horizon and strategy.
+- MAPE matrix by strategy and horizon.
+- Horizon and date filters.
 
-![Model Performance](docs/images/powerbi_performance.png)
+![Comparativa](docs/images/powerbi_comparison.png)
 
-### 3. Demand Analytics
+### 3. Rendimiento
+
+Accuracy of the evaluated live predictions.
+
+- MAE, RMSE, MAPE, mean bias and number of evaluated predictions.
+- MAE by strategy and MAPE by horizon.
+- Summary table per strategy, including the maximum absolute error.
+- Strategy, horizon and origin filters.
+
+![Rendimiento](docs/images/powerbi_performance.png)
+
+### 4. Benchmark
+
+Leakage-free 2025 out-of-sample evaluation (`reports/benchmark_*.csv`).
+
+- Hybrid MAE, skill vs weekly persistence, hybrid MAPE, origin coverage and evaluated origins.
+- Overall MAE by method, including the daily and weekly persistence baselines.
+- MAE by horizon.
+- Diebold-Mariano tests (Bartlett 168 h, Bonferroni) and gap-filling sensitivity.
+
+![Benchmark](docs/images/powerbi_benchmark.png)
+
+### 5. Demanda
 
 Exploratory analysis of electricity demand patterns.
 
-- Average, maximum and minimum demand.
-- Latest observed demand.
-- Hourly demand profiles.
-- Weekday and weekend comparison.
-- Day-of-week and hour-of-day demand heatmap.
+- Average, maximum, minimum and latest observed demand.
+- Average hourly profile and weekday vs weekend comparison.
+- Day-of-week × hour-of-day heatmap.
 
-![Demand Analytics](docs/images/powerbi_demand.png)
+![Demanda](docs/images/powerbi_demand.png)
 
-### 4. System Monitoring
+### 6. Servicio
 
-Operational monitoring of the autonomous forecasting service.
+Operational monitoring of the autonomous forecasting worker.
 
-- Latest exported service status.
-- Executed cycles.
-- Historical data quality.
-- Evaluated and pending predictions.
-- Last successful execution.
-- Processed observations.
-- Duplicate prevention statistics.
+- Service status, executed cycles, last cycle duration and history quality.
+- Real vs interpolated records and evaluated vs pending predictions.
+- Last successful execution, update frequency, processed observations, duplicates avoided and last-cycle predictions and evaluations.
 
-![System Monitoring](docs/images/powerbi_monitoring.png)
+![Servicio](docs/images/powerbi_service.png)
 
-The Power BI report consumes automatically generated CSV files. Report data is updated through Power BI refresh operations and represents the latest imported snapshot.
+The report imports the CSV files exported by the worker (`data/exports/powerbi/`) and the benchmark CSVs (`reports/`). All source paths are relative to a single `ProjectRoot` parameter, so the project is portable and carries no user-specific paths or credentials; see [docs/powerbi-project.md](docs/powerbi-project.md). Report data reflects the latest Power BI refresh.
 
 ---
 
@@ -330,13 +378,17 @@ These datasets provide an integration layer between the Python application and P
 EnergyPredict-AI/
 │
 ├── app/
-│   ├── dashboard.py
+│   ├── dashboard.py              # entry point: state, navigation, header
 │   ├── styles/
-│   │   └── main.css
+│   │   └── main.css              # dark theme and responsive layout
+│   ├── ui/                       # design system: theme, components
 │   └── views/
-│       ├── auto_update.py
+│       ├── prediction.py
 │       ├── comparison.py
-│       └── performance.py
+│       ├── performance.py
+│       ├── benchmark.py
+│       ├── service.py
+│       └── auto_update.py        # sidebar service monitor (auto-refresh)
 │
 ├── src/
 │   └── energypredict/
@@ -351,19 +403,31 @@ EnergyPredict-AI/
 │       └── training/
 │
 ├── powerbi/
-│   ├── EnergyPredict_AI.pbix
+│   ├── EnergyPredict_AI_v1.1/        # v1.1 report as PBIP (PBIR + TMDL)
+│   ├── EnergyPredict_AI.pbix         # v1.0 report (reference)
 │   └── EnergyPredict_Theme.json
 │
 ├── tests/
+│   ├── synthetic.py              # offline fixtures (synthetic data, small models)
+│   ├── test_benchmark.py
 │   ├── test_entsoe_client.py
 │   ├── test_forecast_consistency.py
 │   └── test_metrics.py
 │
+├── reports/                      # out-of-sample benchmark (HTML + CSV)
+├── scripts/                      # offline ENTSO-E experiments
+│   └── powerbi/                  # PBIP generator, Desktop/MCP helper, page capture
+├── legacy/                       # abandoned REE / ESIOS ingestion
+├── .github/workflows/ci.yml
 ├── docs/
-│   └── images/
+│   ├── images/
+│   └── local-tls-certificate.md  # SSL behind antivirus HTTPS inspection (venv + Docker)
 │
 ├── predict.py
+├── pyproject.toml
 ├── requirements.txt
+├── requirements-prod.txt
+├── CHANGELOG.md
 ├── .gitignore
 └── README.md
 ```
@@ -417,7 +481,19 @@ ENTSOE_API_TOKEN=your_api_token_here
 
 Never commit the API token or the `.env` file to version control.
 
-### 5. Configure the Python source path
+> **SSL errors on Windows?** Antivirus HTTPS inspection (for example Norton Web/Mail Shield) makes every ENTSO-E request fail certificate verification, and the service only logs `Error durante el ciclo: RuntimeError`. See [docs/local-tls-certificate.md](docs/local-tls-certificate.md) to trust the antivirus root inside the project's virtual environment, keeping verification enabled, and to regenerate it after recreating `.venv` or upgrading `certifi`.
+
+### 5. Install the package (recommended)
+
+```cmd
+pip install -e . --no-deps
+```
+
+This makes `energypredict` importable from anywhere and adds the `energypredict-service` and `energypredict-benchmark` commands. The manual `PYTHONPATH` setup below remains valid.
+
+Runtime files (`.env`, `data/`, `models/`, `reports/`) are resolved from the repository root in a source checkout, editable install or Docker. With a regular (non-editable) installation they are resolved from the current working directory, or from `ENERGYPREDICT_HOME` if that variable is set.
+
+### 5b. Configure the Python source path
 
 On Windows CMD:
 
@@ -522,10 +598,10 @@ python -m energypredict.exporting.powerbi_exporter
 
 ### Open the Power BI report
 
-1. Generate the required CSV datasets.
-2. Open `powerbi/EnergyPredict_AI.pbix`.
-3. Configure the data source paths for your local environment if necessary.
-4. Refresh the report using Power BI Desktop.
+1. Generate the required CSV datasets (run at least one worker cycle).
+2. Open `powerbi/EnergyPredict_AI_v1.1/EnergyPredict_AI.pbip` in Power BI Desktop.
+3. Set the `ProjectRoot` parameter to your repository path (**Transform data → Edit parameters**); see [docs/powerbi-project.md](docs/powerbi-project.md).
+4. Refresh the report.
 
 ---
 
@@ -541,6 +617,7 @@ EnergyPredict AI supports containerized execution using Docker and Docker Compos
 - **Worker:** executes the autonomous forecasting and evaluation service.
 - **Persistent volume:** stores SQLite data and Power BI exports across container restarts and recreations.
 - **Read-only model mount:** provides access to the pre-trained Random Forest models.
+- **Benchmark results:** the image includes only the aggregate `reports/benchmark_*.csv` files used by the dashboard; the HTML report, data, models and secrets are excluded by `.dockerignore`.
 
 ### Prerequisites
 
@@ -553,6 +630,8 @@ EnergyPredict AI supports containerized execution using Docker and Docker Compos
 ```bash
 docker compose up -d --build
 ```
+
+> **Antivirus HTTPS inspection?** If the build fails at `pip install` with `CERTIFICATE_VERIFY_FAILED` (for example with Norton Web/Mail Shield), copy `compose.override.example.yaml` to `compose.override.yaml`, which is ignored by git. Compose then passes the local CA bundle to pip as an optional build secret and to the containers at runtime, with verification still enabled. See [docs/local-tls-certificate.md](docs/local-tls-certificate.md#4-docker-optional).
 
 Open the dashboard at:
 
@@ -590,7 +669,7 @@ The persistent volume preserves the database when containers are removed and rec
 
 The application has been successfully tested on Windows and Linux (AMD64) using Docker.
 
-All 13 automated tests passed in both environments. Container recreation and database persistence have also been validated.
+The v1.0.0 suite (13 tests) passed in both environments. The v1.1.0 suite has 30 tests (27 offline plus 3 opt-in live ENTSO-E tests); all 30 pass on Windows, the offline suite also passes inside the Docker container (Docker Desktop, WSL 2) and in GitHub Actions on Linux. Container recreation and database persistence have also been validated.
 
 ---
 
@@ -606,6 +685,8 @@ The project includes automated tests for:
 - API token protection.
 - Forecast consistency.
 - Evaluation metric calculations.
+- Benchmark fidelity: the vectorised forecasters match the production ones.
+- Absence of data leakage: perturbing data after a forecast origin leaves the forecast unchanged.
 
 ### Running the automated tests
 
@@ -621,7 +702,23 @@ Alternatively, run the tests inside the Docker environment:
 docker compose exec dashboard python -m unittest discover -s tests -v
 ```
 
-The forecast consistency tests require access to ENTSO-E and the trained model artifacts.
+The default suite is fully offline: it uses synthetic demand data and small models trained on the fly, so it needs no network, API token or published models. GitHub Actions runs Ruff and the offline suite on every push and pull request, and also builds the Docker image.
+
+Live tests against ENTSO-E and the published models are opt-in:
+
+```cmd
+set ENERGYPREDICT_LIVE_TESTS=1
+python -m unittest discover -s tests -v
+```
+
+### Linting
+
+[Ruff](https://docs.astral.sh/ruff/) is configured in `pyproject.toml` and runs in CI:
+
+```cmd
+ruff check .
+ruff format --check app
+```
 
 ### End-to-End Integration Validation
 
@@ -641,7 +738,7 @@ Validation completed on December 5, 2026:
 - Successful recursive, direct and hybrid forecasting.
 - Automatic Power BI dataset exports.
 - Persistent storage validated across container recreations.
-- All 13 automated tests passed.
+- All 13 automated tests of the v1.0.0 suite passed.
 
 ### Validation Results
 
@@ -651,7 +748,7 @@ Validation completed on December 5, 2026:
 | Windows production environment | ✅ Passed |
 | Linux Docker environment (AMD64) | ✅ Passed |
 | Clean installation from GitHub | ✅ Passed |
-| Automated test suite | ✅ 13/13 passed |
+| Automated test suite | ✅ 30/30 passed (v1.1.0, including live ENTSO-E tests); 13/13 in v1.0.0 |
 | Database persistence | ✅ Passed |
 | Power BI integration | ✅ Passed |
 

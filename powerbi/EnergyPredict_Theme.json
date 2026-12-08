@@ -1,44 +1,85 @@
 {
-    "name": "EnergyPredict AI Dark",
+    "name": "EnergyPredict AI Dark v1.1",
     "dataColors": [
-        "#58A6FF",
-        "#B4F75A",
-        "#A78BFA",
-        "#F59E0B",
-        "#22C55E",
-        "#EF4444",
-        "#64748B",
-        "#38BDF8"
+        "#8AB4FF",
+        "#3DDC97",
+        "#C08CFF",
+        "#F5B94A",
+        "#F47174",
+        "#8A94A6",
+        "#5D677A",
+        "#6FD3E8"
     ],
-    "background": "#151F2B",
-    "foreground": "#F0F5F8",
-    "tableAccent": "#B4F75A",
-    "good": "#22C55E",
-    "neutral": "#F59E0B",
-    "bad": "#EF4444",
-    "maximum": "#B4F75A",
-    "center": "#41848B",
-    "minimum": "#193245",
+    "background": "#111723",
+    "secondaryBackground": "#161E2D",
+    "foreground": "#E7EBF2",
+    "foregroundNeutralSecondary": "#8A94A6",
+    "foregroundNeutralTertiary": "#5D677A",
+    "backgroundLight": "#161E2D",
+    "backgroundNeutral": "#222B3B",
+    "tableAccent": "#3DDC97",
+    "good": "#3DDC97",
+    "neutral": "#F5B94A",
+    "bad": "#F47174",
+    "maximum": "#3DDC97",
+    "center": "#8AB4FF",
+    "minimum": "#161E2D",
+    "hyperlink": "#8AB4FF",
+    "visitedHyperlink": "#C08CFF",
     "textClasses": {
         "callout": {
-            "fontFace": "Segoe UI",
+            "fontFace": "Segoe UI Semibold",
             "fontSize": 28,
-            "color": "#F0F5F8"
+            "color": "#E7EBF2"
         },
         "title": {
             "fontFace": "Segoe UI Semibold",
-            "fontSize": 14,
-            "color": "#F0F5F8"
+            "fontSize": 13,
+            "color": "#E7EBF2"
         },
         "header": {
             "fontFace": "Segoe UI Semibold",
             "fontSize": 12,
-            "color": "#F0F5F8"
+            "color": "#E7EBF2"
         },
         "label": {
             "fontFace": "Segoe UI",
-            "fontSize": 11,
-            "color": "#91A0AF"
+            "fontSize": 10,
+            "color": "#8A94A6"
+        }
+    },
+    "visualStyles": {
+        "page": {
+            "*": {
+                "background": [{ "color": { "solid": { "color": "#0A0E16" } }, "transparency": 0 }],
+                "outspace": [{ "color": { "solid": { "color": "#0A0E16" } }, "transparency": 0 }]
+            }
+        },
+        "*": {
+            "*": {
+                "background": [{ "show": true, "color": { "solid": { "color": "#111723" } }, "transparency": 0 }],
+                "border": [{ "show": true, "color": { "solid": { "color": "#222B3B" } }, "radius": 12 }],
+                "dropShadow": [{ "show": false }],
+                "subTitle": [{ "show": false }],
+                "padding": [{ "top": 12, "bottom": 12, "left": 14, "right": 14 }],
+                "title": [{ "fontColor": { "solid": { "color": "#E7EBF2" } }, "fontSize": 12, "fontFamily": "Segoe UI Semibold" }],
+                "categoryAxis": [{ "labelColor": { "solid": { "color": "#8A94A6" } }, "gridlineColor": { "solid": { "color": "#1C2433" } } }],
+                "valueAxis": [{ "labelColor": { "solid": { "color": "#8A94A6" } }, "gridlineColor": { "solid": { "color": "#1C2433" } } }],
+                "legend": [{ "labelColor": { "solid": { "color": "#8A94A6" } } }]
+            }
+        },
+        "card": {
+            "*": {
+                "labels": [{ "color": { "solid": { "color": "#E7EBF2" } } }],
+                "categoryLabels": [{ "color": { "solid": { "color": "#8A94A6" } } }]
+            }
+        },
+        "textbox": {
+            "*": {
+                "background": [{ "show": false }],
+                "border": [{ "show": false }],
+                "padding": [{ "top": 0, "bottom": 0, "left": 0, "right": 0 }]
+            }
         }
     }
 }

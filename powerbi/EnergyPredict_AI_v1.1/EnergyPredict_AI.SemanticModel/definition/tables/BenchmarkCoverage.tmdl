@@ -1,0 +1,62 @@
+table BenchmarkCoverage
+	lineageTag: 43cdf752-c6e2-5959-bac3-f269a12bf064
+
+	column variant
+		dataType: string
+		lineageTag: 15c44d23-f5dc-554d-a5a0-721bdcc201e3
+		summarizeBy: none
+		sourceColumn: variant
+
+	column candidates
+		dataType: int64
+		formatString: #,0
+		lineageTag: b960d9af-af6d-5dbc-8b0c-7cd4abae718e
+		summarizeBy: none
+		sourceColumn: candidates
+
+	column valid
+		dataType: int64
+		formatString: #,0
+		lineageTag: dd89f970-8048-56d6-95f7-2badb93c5998
+		summarizeBy: none
+		sourceColumn: valid
+
+	column coverage
+		dataType: double
+		formatString: 0.0%
+		lineageTag: b869e1b6-5966-581b-ba42-d11940409764
+		summarizeBy: none
+		sourceColumn: coverage
+
+	column window_gap
+		dataType: int64
+		formatString: #,0
+		lineageTag: 68bb59ce-af94-537b-886d-ecdb8da85d43
+		summarizeBy: none
+		sourceColumn: window_gap
+
+	column origin_interpolated
+		dataType: int64
+		formatString: #,0
+		lineageTag: 171b437e-24ad-52e2-8c60-203dc9f8ee4e
+		summarizeBy: none
+		sourceColumn: origin_interpolated
+
+	column target_invalid
+		dataType: int64
+		formatString: #,0
+		lineageTag: ee38af30-d875-5fe1-8d43-1f5871567edb
+		summarizeBy: none
+		sourceColumn: target_invalid
+
+	partition BenchmarkCoverage = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(ProjectRoot & "\reports\benchmark_coverage.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"variant", type text}, {"candidates", Int64.Type}, {"valid", Int64.Type}, {"coverage", type number}, {"window_gap", Int64.Type}, {"origin_interpolated", Int64.Type}, {"target_invalid", Int64.Type}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

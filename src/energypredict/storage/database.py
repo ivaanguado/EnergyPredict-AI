@@ -1,8 +1,6 @@
 import sqlite3
-from pathlib import Path
 
-
-PROJECT_ROOT = Path(__file__).resolve().parents[3]
+from energypredict.paths import PROJECT_ROOT
 
 DATABASE_DIR = PROJECT_ROOT / "data" / "database"
 DATABASE_PATH = DATABASE_DIR / "energypredict.db"

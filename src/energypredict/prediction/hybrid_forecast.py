@@ -1,13 +1,12 @@
 
 import pandas as pd
 
-from energypredict.prediction.recursive_forecast import (
-    forecast_recursive,
-)
 from energypredict.prediction.direct_forecast import (
     forecast_direct,
 )
-
+from energypredict.prediction.recursive_forecast import (
+    forecast_recursive,
+)
 
 # Selección experimental basada en el backtesting.
 HORIZON_METHODS = {

@@ -1,14 +1,13 @@
 import os
 import time
 import xml.etree.ElementTree as ET
-from pathlib import Path
 
 import pandas as pd
 import requests
 from dotenv import load_dotenv
 
+from energypredict.paths import PROJECT_ROOT
 
-PROJECT_ROOT = Path(__file__).resolve().parents[3]
 ENV_PATH = PROJECT_ROOT / ".env"
 
 BASE_URL = "https://web-api.tp.entsoe.eu/api"

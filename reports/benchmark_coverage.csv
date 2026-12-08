@@ -1,0 +1,3 @@
+variant,candidates,valid,coverage,window_gap,origin_interpolated,target_invalid
+With gap filling,8755,5939,0.6783552255853798,966,334,1516
+Without gap filling,8755,3906,0.4461450599657339,3850,181,818

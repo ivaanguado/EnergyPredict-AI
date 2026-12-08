@@ -4,7 +4,6 @@ import pandas as pd
 from energypredict.features.feature_builder import (
     build_features,
 )
-
 from energypredict.training.multihorizon_dataset import (
     get_horizon_features,
 )

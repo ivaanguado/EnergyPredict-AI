@@ -1,0 +1,162 @@
+table RecentHistory
+	lineageTag: 987e3117-8e24-420a-9593-d4b0f37148eb
+
+	column datetime_utc
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 0b11b59a-2e0d-484c-aa08-8015353692ba
+		summarizeBy: none
+		sourceColumn: datetime_utc
+
+		variation Variation
+			isDefault
+			relationship: 17c58604-c4ba-46b7-b6ba-ee00be621e42
+			defaultHierarchy: LocalDateTable_850a79f1-0813-4e84-b868-ff7652971e92.'Jerarquía de fechas'
+
+		annotation SummarizationSetBy = Automatic
+
+	column demand_mw
+		dataType: double
+		lineageTag: 28c152b4-dc4f-4e54-87b0-4021fcb12fab
+		summarizeBy: sum
+		sourceColumn: demand_mw
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column contains_interpolation
+		dataType: int64
+		formatString: 0
+		lineageTag: eb8803f4-d8f8-464a-bc88-ebda9501dc28
+		summarizeBy: sum
+		sourceColumn: contains_interpolation
+
+		annotation SummarizationSetBy = Automatic
+
+	column retrieved_at_utc
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 8c1e78e6-2a91-4cf8-8f8f-abd269ea4146
+		summarizeBy: none
+		sourceColumn: retrieved_at_utc
+
+		variation Variation
+			isDefault
+			relationship: 64703ef1-46f0-4eac-89d2-4b9f519611e4
+			defaultHierarchy: LocalDateTable_9734dccd-704c-4a4e-8977-e56136bd0d6b.'Jerarquía de fechas'
+
+		annotation SummarizationSetBy = Automatic
+
+	column observation_date_utc
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: a7ef8741-4f0c-4beb-ba87-99faa7a51c0f
+		summarizeBy: none
+		sourceColumn: observation_date_utc
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column observation_hour_utc
+		dataType: int64
+		formatString: 0
+		lineageTag: d0b5d23c-d540-41c9-b5ba-4badf371eb67
+		summarizeBy: sum
+		sourceColumn: observation_hour_utc
+
+		annotation SummarizationSetBy = Automatic
+
+	column data_quality
+		dataType: string
+		lineageTag: c2eff208-2fcd-470a-a5c2-435ef2a225c5
+		summarizeBy: none
+		sourceColumn: data_quality
+
+		annotation SummarizationSetBy = Automatic
+
+	partition RecentHistory = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(
+				        File.Contents(
+				            ProjectRoot & "\data\exports\powerbi\recent_history.csv"
+				        ),
+				        [
+				            Delimiter = ",",
+				            Encoding = 65001,
+				            QuoteStyle = QuoteStyle.Csv
+				        ]
+				    ),
+				
+				    PromotedHeaders = Table.PromoteHeaders(
+				        Source,
+				        [PromoteAllScalars = true]
+				    ),
+				
+				    ChangedTypes = Table.TransformColumnTypes(
+				        PromotedHeaders,
+				        {
+				            {"demand_mw", type number},
+				            {"contains_interpolation", Int64.Type}
+				        },
+				        "en-US"
+				    ),
+				
+				    DateColumns = {
+				        "datetime_utc",
+				        "retrieved_at_utc"
+				    },
+				
+				    ConvertDates = Table.TransformColumns(
+				        ChangedTypes,
+				        List.Transform(
+				            DateColumns,
+				            (column) => {
+				                column,
+				                (value) =>
+				                    if value = null then null
+				                    else DateTimeZone.RemoveZone(
+				                        DateTimeZone.SwitchZone(
+				                            DateTimeZone.FromText(value),
+				                            0
+				                        )
+				                    ),
+				                type nullable datetime
+				            }
+				        )
+				    ),
+				
+				    AddObservationDate = Table.AddColumn(
+				        ConvertDates,
+				        "observation_date_utc",
+				        each Date.From([datetime_utc]),
+				        type date
+				    ),
+				
+				    AddObservationHour = Table.AddColumn(
+				        AddObservationDate,
+				        "observation_hour_utc",
+				        each Time.Hour(Time.From([datetime_utc])),
+				        Int64.Type
+				    ),
+				
+				    AddDataQuality = Table.AddColumn(
+				        AddObservationHour,
+				        "data_quality",
+				        each
+				            if [contains_interpolation] = 0 then "Real"
+				            else if [contains_interpolation] = 1 then "Interpolado"
+				            else "Desconocido",
+				        type text
+				    )
+				
+				in
+				    AddDataQuality
+
+	annotation PBI_NavigationStepName = Navegación
+
+	annotation PBI_ResultType = Table
+

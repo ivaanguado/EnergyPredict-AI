@@ -1,0 +1,279 @@
+table ServiceStatus
+	lineageTag: d98a4d81-c061-40d5-9454-65b23bdda024
+
+	column id
+		dataType: int64
+		formatString: 0
+		lineageTag: f6430065-72d7-4e12-ab27-eda137d14112
+		summarizeBy: sum
+		sourceColumn: id
+
+		annotation SummarizationSetBy = Automatic
+
+	column status
+		dataType: string
+		lineageTag: 66074f72-c6a0-4533-8dff-18dfbb622fdd
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = Automatic
+
+	column started_at_utc
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: ebab1fc7-9841-433e-a68f-7d7ad64c58a0
+		summarizeBy: none
+		sourceColumn: started_at_utc
+
+		variation Variation
+			isDefault
+			relationship: 70fd8d3a-c1a9-4e46-ab54-9d4503d90240
+			defaultHierarchy: LocalDateTable_cb762761-ddf0-441c-908c-a026b5483515.'Jerarquía de fechas'
+
+		annotation SummarizationSetBy = Automatic
+
+	column stopped_at_utc
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 69045761-b1a8-4e4a-9d07-dd4fbaa4ea39
+		summarizeBy: none
+		sourceColumn: stopped_at_utc
+
+		variation Variation
+			isDefault
+			relationship: 92b6050a-8b36-4e36-b388-43ad6128738c
+			defaultHierarchy: LocalDateTable_8b522f7c-6dc9-45b9-88ad-13435a562831.'Jerarquía de fechas'
+
+		annotation SummarizationSetBy = Automatic
+
+	column last_attempt_utc
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: c5ae2ed5-b0a5-4a99-adcf-e38249e9bf31
+		summarizeBy: none
+		sourceColumn: last_attempt_utc
+
+		variation Variation
+			isDefault
+			relationship: 574f39a6-f9fd-4826-81c5-9c4d03fa9ce7
+			defaultHierarchy: LocalDateTable_a6398fb1-0673-4c0d-b27e-4d3b39c76f47.'Jerarquía de fechas'
+
+		annotation SummarizationSetBy = Automatic
+
+	column last_success_utc
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 85374c2a-b761-40d1-ab29-c80a43f4273c
+		summarizeBy: none
+		sourceColumn: last_success_utc
+
+		variation Variation
+			isDefault
+			relationship: efa6b4b6-350d-4635-bc3b-dea79bb09108
+			defaultHierarchy: LocalDateTable_7aed0541-7d48-4526-970a-de9b83216ef0.'Jerarquía de fechas'
+
+		annotation SummarizationSetBy = Automatic
+
+	column heartbeat_utc
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: f6a66699-8f28-452b-b1ab-c506ba3abe1a
+		summarizeBy: none
+		sourceColumn: heartbeat_utc
+
+		variation Variation
+			isDefault
+			relationship: 2bbcd477-84d2-45ef-98c8-050696a9b17a
+			defaultHierarchy: LocalDateTable_e8a53bd4-35cc-4d9a-b5cc-25edf2e798d6.'Jerarquía de fechas'
+
+		annotation SummarizationSetBy = Automatic
+
+	column interval_seconds
+		dataType: int64
+		formatString: 0
+		lineageTag: 9332cf85-385b-4df5-94d5-e702e9a6e715
+		summarizeBy: sum
+		sourceColumn: interval_seconds
+
+		annotation SummarizationSetBy = Automatic
+
+	column cycle_count
+		dataType: int64
+		formatString: 0
+		lineageTag: b70cf69a-0676-43ae-9f55-912b9d47c907
+		summarizeBy: sum
+		sourceColumn: cycle_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column observations_processed
+		dataType: int64
+		formatString: 0
+		lineageTag: 13e8ea65-84da-4c90-a60e-97966ae87520
+		summarizeBy: sum
+		sourceColumn: observations_processed
+
+		annotation SummarizationSetBy = Automatic
+
+	column predictions_generated
+		dataType: int64
+		formatString: 0
+		lineageTag: 1c8bb061-1c7a-445e-bceb-ad547f54e03c
+		summarizeBy: sum
+		sourceColumn: predictions_generated
+
+		annotation SummarizationSetBy = Automatic
+
+	column predictions_evaluated
+		dataType: int64
+		formatString: 0
+		lineageTag: e0b69219-4783-49cd-8a78-9eaa5527aaa4
+		summarizeBy: sum
+		sourceColumn: predictions_evaluated
+
+		annotation SummarizationSetBy = Automatic
+
+	column duplicates_skipped
+		dataType: int64
+		formatString: 0
+		lineageTag: e1c3935f-6a0c-46bf-abd3-6ab6d922c5eb
+		summarizeBy: sum
+		sourceColumn: duplicates_skipped
+
+		annotation SummarizationSetBy = Automatic
+
+	column last_cycle_duration_seconds
+		dataType: double
+		lineageTag: 2218ba77-d269-498c-8b33-60f095a1827a
+		summarizeBy: sum
+		sourceColumn: last_cycle_duration_seconds
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column last_error
+		dataType: string
+		lineageTag: 30ffcc04-2214-458e-8dd1-fa394c840208
+		summarizeBy: none
+		sourceColumn: last_error
+
+		annotation SummarizationSetBy = Automatic
+
+	column status_label
+		dataType: string
+		lineageTag: 5f6aa2f4-912b-4796-8197-dc4054204478
+		summarizeBy: none
+		sourceColumn: status_label
+
+		annotation SummarizationSetBy = Automatic
+
+	column interval_minutes
+		dataType: double
+		lineageTag: 2b717b57-5005-4863-ac9f-4473d1da65c3
+		summarizeBy: sum
+		sourceColumn: interval_minutes
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition ServiceStatus = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(
+				        File.Contents(
+				            ProjectRoot & "\data\exports\powerbi\service_status.csv"
+				        ),
+				        [
+				            Delimiter = ",",
+				            Encoding = 65001,
+				            QuoteStyle = QuoteStyle.Csv
+				        ]
+				    ),
+				
+				    PromotedHeaders = Table.PromoteHeaders(
+				        Source,
+				        [PromoteAllScalars = true]
+				    ),
+				
+				    ReplaceEmpty = Table.ReplaceValue(
+				        PromotedHeaders,
+				        "",
+				        null,
+				        Replacer.ReplaceValue,
+				        Table.ColumnNames(PromotedHeaders)
+				    ),
+				
+				    ChangedTypes = Table.TransformColumnTypes(
+				        ReplaceEmpty,
+				        {
+				            {"id", Int64.Type},
+				            {"status", type text},
+				            {"interval_seconds", Int64.Type},
+				            {"cycle_count", Int64.Type},
+				            {"observations_processed", Int64.Type},
+				            {"predictions_generated", Int64.Type},
+				            {"predictions_evaluated", Int64.Type},
+				            {"duplicates_skipped", Int64.Type},
+				            {"last_cycle_duration_seconds", type number},
+				            {"last_error", type text}
+				        },
+				        "en-US"
+				    ),
+				
+				    DateColumns = {
+				        "started_at_utc",
+				        "stopped_at_utc",
+				        "last_attempt_utc",
+				        "last_success_utc",
+				        "heartbeat_utc"
+				    },
+				
+				    ConvertDates = Table.TransformColumns(
+				        ChangedTypes,
+				        List.Transform(
+				            DateColumns,
+				            (column) => {
+				                column,
+				                (value) =>
+				                    if value = null then null
+				                    else DateTimeZone.RemoveZone(
+				                        DateTimeZone.SwitchZone(
+				                            DateTimeZone.FromText(value),
+				                            0
+				                        )
+				                    ),
+				                type nullable datetime
+				            }
+				        )
+				    ),
+				
+				    AddStatusLabel = Table.AddColumn(
+				        ConvertDates,
+				        "status_label",
+				        each
+				            if [status] = "waiting" then "Activo"
+				            else if [status] = "running" then "Procesando"
+				            else if [status] = "starting" then "Iniciando"
+				            else if [status] = "stopped" then "Detenido"
+				            else if [status] = "error" then "Error"
+				            else "Desconocido",
+				        type text
+				    ),
+				
+				    AddIntervalMinutes = Table.AddColumn(
+				        AddStatusLabel,
+				        "interval_minutes",
+				        each [interval_seconds] / 60,
+				        type number
+				    )
+				
+				in
+				    AddIntervalMinutes
+
+	annotation PBI_NavigationStepName = Navegación
+
+	annotation PBI_ResultType = Table
+

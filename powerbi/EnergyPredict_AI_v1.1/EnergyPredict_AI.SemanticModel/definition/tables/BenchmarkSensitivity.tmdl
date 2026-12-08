@@ -1,0 +1,76 @@
+table BenchmarkSensitivity
+	lineageTag: bc2fa549-def7-58a8-ab07-9b5ac3c1cbc8
+
+	column variant
+		dataType: string
+		lineageTag: c3c9cc5b-2662-5087-8530-541a21ca2d02
+		summarizeBy: none
+		sourceColumn: variant
+
+	column origins
+		dataType: int64
+		formatString: #,0
+		lineageTag: 22a897df-5dc2-546d-99de-682d4f2bd95b
+		summarizeBy: none
+		sourceColumn: origins
+
+	column recursive
+		dataType: double
+		formatString: #,0
+		lineageTag: 7b308abb-1e5c-575b-be4d-dffa5d2ff375
+		summarizeBy: none
+		sourceColumn: recursive
+
+	column direct
+		dataType: double
+		formatString: #,0
+		lineageTag: ec872221-d87c-5e95-8525-d5080577f9e6
+		summarizeBy: none
+		sourceColumn: direct
+
+	column hybrid
+		dataType: double
+		formatString: #,0
+		lineageTag: 722c1f5c-736f-543b-8d04-8b6e9a84a591
+		summarizeBy: none
+		sourceColumn: hybrid
+
+	column persistence_daily
+		dataType: double
+		formatString: #,0
+		lineageTag: 1990a11c-1dce-54df-851c-f32fdefc9eca
+		summarizeBy: none
+		sourceColumn: persistence_daily
+
+	column persistence_weekly
+		dataType: double
+		formatString: #,0
+		lineageTag: da01d921-122c-5dcb-9594-872fba4110ec
+		summarizeBy: none
+		sourceColumn: persistence_weekly
+
+	column hybrid_skill
+		dataType: double
+		formatString: 0.0%
+		lineageTag: c57ec8ba-f4d6-577b-adc5-d953e7366953
+		summarizeBy: none
+		sourceColumn: hybrid_skill
+
+	column variant_label
+		dataType: string
+		lineageTag: 3e2f8f2b-504e-5f44-aa3a-f494d73fb9c5
+		summarizeBy: none
+		sourceColumn: variant_label
+
+	partition BenchmarkSensitivity = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(ProjectRoot & "\reports\benchmark_sensitivity.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"variant", type text}, {"origins", Int64.Type}, {"recursive", type number}, {"direct", type number}, {"hybrid", type number}, {"persistence_daily", type number}, {"persistence_weekly", type number}, {"hybrid_skill", type number}}, "en-US"),
+				    VarLabel = Table.AddColumn(Typed, "variant_label", each Record.FieldOrDefault([#"With gap filling" = "Con relleno de huecos", #"Without gap filling" = "Sin relleno de huecos", #"Origins added by filling" = "Orígenes añadidos por el relleno"], [variant], [variant]), type text)
+				in
+				    VarLabel
+
+	annotation PBI_ResultType = Table

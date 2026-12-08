@@ -1,10 +1,10 @@
 import pandas as pd
 
 from energypredict.storage.prediction_repository import (
-    save_observations,
-    evaluate_pending_predictions,
     count_predictions,
+    evaluate_pending_predictions,
     get_pending_predictions,
+    save_observations,
 )
 
 

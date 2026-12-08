@@ -1,0 +1,251 @@
+table Predictions
+	lineageTag: e462ab8b-2c27-40d0-b890-e7cbca791e06
+
+	column id
+		dataType: int64
+		formatString: 0
+		lineageTag: fd99d7e4-0313-40d2-985f-324c97b5ec92
+		summarizeBy: sum
+		sourceColumn: id
+
+		annotation SummarizationSetBy = Automatic
+
+	column generated_at_utc
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 3bf47f93-1bc2-45a2-8956-6411efef2e5b
+		summarizeBy: none
+		sourceColumn: generated_at_utc
+
+		variation Variation
+			isDefault
+			relationship: 517ce865-05b4-4a92-ad9a-d6511a22debb
+			defaultHierarchy: LocalDateTable_703bb16f-c5ad-47d6-9974-8d976d5fdf90.'Jerarquía de fechas'
+
+		annotation SummarizationSetBy = Automatic
+
+	column last_observation_utc
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 4bd5edf3-bff9-4a7a-95c1-88a315fae7fc
+		summarizeBy: none
+		sourceColumn: last_observation_utc
+
+		variation Variation
+			isDefault
+			relationship: 14cd886d-8df4-4c1b-9ca1-1604192ddf38
+			defaultHierarchy: LocalDateTable_043e6d72-15f6-4460-9cf5-ab262aa98923.'Jerarquía de fechas'
+
+		annotation SummarizationSetBy = Automatic
+
+	column target_datetime_utc
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 87dd8419-96ce-4cc5-98dc-ed5738e31f3b
+		summarizeBy: none
+		sourceColumn: target_datetime_utc
+
+		variation Variation
+			isDefault
+			relationship: 2b069a21-3bb2-4e75-be56-fd31f3fafb68
+			defaultHierarchy: LocalDateTable_bf6ea8b9-80fb-4656-b73f-9b72e70442c0.'Jerarquía de fechas'
+
+		annotation SummarizationSetBy = Automatic
+
+	column method
+		dataType: string
+		lineageTag: ed227a30-e626-4ea0-aaba-148d05b9298a
+		summarizeBy: none
+		sourceColumn: method
+
+		annotation SummarizationSetBy = Automatic
+
+	column horizon_hours
+		dataType: int64
+		formatString: 0
+		lineageTag: b49b0308-ea30-4d04-a66c-3bbd8c1f0f6c
+		summarizeBy: sum
+		sourceColumn: horizon_hours
+
+		annotation SummarizationSetBy = Automatic
+
+	column model_steps
+		dataType: int64
+		formatString: 0
+		lineageTag: dd76e427-2c0a-48fe-b978-37da6e413870
+		summarizeBy: sum
+		sourceColumn: model_steps
+
+		annotation SummarizationSetBy = Automatic
+
+	column predicted_demand_mw
+		dataType: double
+		lineageTag: be03ecaa-5242-45da-b2e1-b7479b0b9bec
+		summarizeBy: sum
+		sourceColumn: predicted_demand_mw
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column actual_demand_mw
+		dataType: double
+		lineageTag: c32b414d-bbe6-4711-90ee-800e5244ef42
+		summarizeBy: sum
+		sourceColumn: actual_demand_mw
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column evaluated_at_utc
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 0e44691b-6603-4849-a755-da90a09fbc95
+		summarizeBy: none
+		sourceColumn: evaluated_at_utc
+
+		variation Variation
+			isDefault
+			relationship: 5d431517-145a-4572-ae28-07125504254a
+			defaultHierarchy: LocalDateTable_663b9bbe-3911-469a-bf51-c2fd98732c87.'Jerarquía de fechas'
+
+		annotation SummarizationSetBy = Automatic
+
+	column source
+		dataType: string
+		lineageTag: fb6e4f63-e439-4cd5-ae02-380406b50e44
+		summarizeBy: none
+		sourceColumn: source
+
+		annotation SummarizationSetBy = Automatic
+
+	column generation_hour_utc
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 3d95b592-7f77-4786-ad26-0c4dd944f927
+		summarizeBy: none
+		sourceColumn: generation_hour_utc
+
+		variation Variation
+			isDefault
+			relationship: 8389913a-9fc4-4363-bf7f-1c8e88839e02
+			defaultHierarchy: LocalDateTable_bdeb0209-72fc-4836-a3c5-415430f8394e.'Jerarquía de fechas'
+
+		annotation SummarizationSetBy = Automatic
+
+	column target_date_utc
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 100f0f74-b222-44f0-899a-3997d318de1a
+		summarizeBy: none
+		sourceColumn: target_date_utc
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column method_label
+		dataType: string
+		summarizeBy: none
+		sourceColumn: method_label
+		sortByColumn: method_order
+
+	column source_label
+		dataType: string
+		summarizeBy: none
+		sourceColumn: source_label
+
+	column method_order
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: method_order
+
+	partition Predictions = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(
+				        File.Contents(
+				            ProjectRoot & "\data\exports\powerbi\predictions.csv"
+				        ),
+				        [
+				            Delimiter = ",",
+				            Encoding = 65001,
+				            QuoteStyle = QuoteStyle.Csv
+				        ]
+				    ),
+				
+				    PromotedHeaders = Table.PromoteHeaders(
+				        Source,
+				        [PromoteAllScalars = true]
+				    ),
+				
+				    ReplaceEmpty = Table.ReplaceValue(
+				        PromotedHeaders,
+				        "",
+				        null,
+				        Replacer.ReplaceValue,
+				        Table.ColumnNames(PromotedHeaders)
+				    ),
+				
+				    ChangedTypes = Table.TransformColumnTypes(
+				        ReplaceEmpty,
+				        {
+				            {"id", Int64.Type},
+				            {"method", type text},
+				            {"horizon_hours", Int64.Type},
+				            {"model_steps", Int64.Type},
+				            {"predicted_demand_mw", type number},
+				            {"actual_demand_mw", type number},
+				            {"source", type text}
+				        },
+				        "en-US"
+				    ),
+				
+				    DateColumns = {
+				        "generated_at_utc",
+				        "last_observation_utc",
+				        "target_datetime_utc",
+				        "evaluated_at_utc",
+				        "generation_hour_utc"
+				    },
+				
+				    ConvertDates = Table.TransformColumns(
+				        ChangedTypes,
+				        List.Transform(
+				            DateColumns,
+				            (column) => {
+				                column,
+				                (value) =>
+				                    if value = null then null
+				                    else DateTimeZone.RemoveZone(
+				                        DateTimeZone.SwitchZone(
+				                            DateTimeZone.FromText(value),
+				                            0
+				                        )
+				                    ),
+				                type nullable datetime
+				            }
+				        )
+				    ),
+				
+				    AddTargetDate = Table.AddColumn(
+				        ConvertDates,
+				        "target_date_utc",
+				        each Date.From([target_datetime_utc]),
+				        type date
+				    ),
+
+				    AddMethodLabel = Table.AddColumn(AddTargetDate, "method_label", each Record.FieldOrDefault([recursive = "Recursivo", direct = "Directo", hybrid = "Híbrido", persistence_daily = "Persistencia diaria", persistence_weekly = "Persistencia semanal"], [method], [method]), type text),
+				    AddMethodOrder = Table.AddColumn(AddMethodLabel, "method_order", each Record.FieldOrDefault([recursive = 1, direct = 2, hybrid = 3, persistence_daily = 4, persistence_weekly = 5], [method], 9), Int64.Type),
+				    AddSourceLabel = Table.AddColumn(AddMethodOrder, "source_label", each if [source] = "automatic" then "Automática" else if [source] = "manual" then "Manual" else [source], type text)
+				in
+				    AddSourceLabel
+
+	annotation PBI_NavigationStepName = Navegación
+
+	annotation PBI_ResultType = Table
+

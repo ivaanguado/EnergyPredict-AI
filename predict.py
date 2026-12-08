@@ -11,20 +11,18 @@ from energypredict.ingestion.entsoe_client import (
     get_entsoe_demand,
     parse_entsoe_demand,
 )
-from energypredict.processing.entsoe_transform import (
-    transform_entsoe_to_hourly,
+from energypredict.prediction.direct_forecast import (
+    forecast_direct,
+)
+from energypredict.prediction.hybrid_forecast import (
+    forecast_hybrid,
 )
 from energypredict.prediction.recursive_forecast import (
     forecast_recursive,
 )
-from energypredict.prediction.direct_forecast import (
-    forecast_direct,
+from energypredict.processing.entsoe_transform import (
+    transform_entsoe_to_hourly,
 )
-
-from energypredict.prediction.hybrid_forecast import (
-    forecast_hybrid,
-)
-
 
 PROJECT_ROOT = Path(__file__).resolve().parent
 
@@ -201,7 +199,7 @@ def predict_next_hour(
     print(f"Horizonte máximo disponible: {max_horizon} horas")
     print(f"Horizonte necesario: {steps} horas")
     print(f"Hora objetivo UTC: {target_hour}")
-    
+
 
     # 3. Generar predicciones
     if method == "recursive":
@@ -256,7 +254,7 @@ def predict_next_hour(
             f"Método no reconocido: {method}"
         )
 
-    
+
     # Devolver datos estructurados para la interfaz web
     if return_data:
         return {
@@ -288,7 +286,7 @@ def predict_next_hour(
 
         is_target = i == len(forecast) - 1
 
-        
+
         label = (
             "OBJETIVO"
             if is_target

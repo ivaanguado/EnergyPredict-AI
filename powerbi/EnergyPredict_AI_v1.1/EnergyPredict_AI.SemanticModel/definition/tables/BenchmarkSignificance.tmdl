@@ -1,0 +1,105 @@
+table BenchmarkSignificance
+	lineageTag: 743d55c1-fc4c-523b-ab3a-a3cf168ed221
+
+	column horizon
+		dataType: int64
+		formatString: 0
+		lineageTag: 0b23aef8-ba25-5e2c-bbbc-59de3b6b20f3
+		summarizeBy: none
+		sourceColumn: horizon
+
+	column method
+		dataType: string
+		lineageTag: 3acd3c2c-9e02-5ac6-9f72-fcd9703680f6
+		summarizeBy: none
+		sourceColumn: method
+
+	column reference
+		dataType: string
+		lineageTag: 51f01c42-424c-5a48-869b-761238544f9b
+		summarizeBy: none
+		sourceColumn: reference
+
+	column dm_hourly
+		dataType: double
+		formatString: 0.00
+		lineageTag: 42a56a24-1793-58dc-88a5-26827abbedfd
+		summarizeBy: none
+		sourceColumn: dm_hourly
+
+	column p_hourly
+		dataType: double
+		formatString: 0.00E+00
+		lineageTag: bc22c193-c6e3-502e-8965-0f8bc1813045
+		summarizeBy: none
+		sourceColumn: p_hourly
+
+	column dm_daily
+		dataType: double
+		formatString: 0.00
+		lineageTag: e6f6f761-443a-55f2-9cc4-413ab0faff95
+		summarizeBy: none
+		sourceColumn: dm_daily
+
+	column p_daily
+		dataType: double
+		formatString: 0.00E+00
+		lineageTag: 35127d7a-dec4-5101-a6f8-de278ad4dfe3
+		summarizeBy: none
+		sourceColumn: p_daily
+
+	column p_max
+		dataType: double
+		formatString: 0.00E+00
+		lineageTag: cf4e22ec-16fe-5c4c-a998-7c497dce2bf4
+		summarizeBy: none
+		sourceColumn: p_max
+
+	column significant
+		dataType: boolean
+		lineageTag: de39061f-c423-584e-833e-55ffe816ece6
+		summarizeBy: none
+		sourceColumn: significant
+
+	column method_label
+		dataType: string
+		lineageTag: 1dfc4a11-8662-59a1-a0c4-2baca834d0a9
+		summarizeBy: none
+		sourceColumn: method_label
+		sortByColumn: method_order
+
+	column method_order
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: fe5dbd0b-b57a-5ad4-9acd-25096f0b6ed9
+		summarizeBy: none
+		sourceColumn: method_order
+
+	column significant_label
+		dataType: string
+		lineageTag: 84980461-cb6d-5d1f-880e-ac7c652a214b
+		summarizeBy: none
+		sourceColumn: significant_label
+
+	column reference_label
+		dataType: string
+		lineageTag: 0bd3b91c-fb7b-5220-bcb9-2dedbaa0514b
+		summarizeBy: none
+		sourceColumn: reference_label
+
+	partition BenchmarkSignificance = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(ProjectRoot & "\reports\benchmark_significance.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"horizon", Int64.Type}, {"method", type text}, {"reference", type text}, {"dm_hourly", type number}, {"p_hourly", type number}, {"dm_daily", type number}, {"p_daily", type number}, {"p_max", type number}, {"significant", type logical}}, "en-US"),
+				    Label = Table.AddColumn(Typed, "method_label", each Record.FieldOrDefault([recursive = "Recursivo", direct = "Directo", hybrid = "Híbrido", persistence_daily = "Persistencia diaria", persistence_weekly = "Persistencia semanal"], [method], [method]), type text),
+				    Order = Table.AddColumn(Label, "method_order", each Record.FieldOrDefault([recursive = 1, direct = 2, hybrid = 3, persistence_daily = 4, persistence_weekly = 5], [method], 9), Int64.Type),
+				    RefLabel = Table.AddColumn(Order, "reference_label", each Record.FieldOrDefault([recursive = "Recursivo", direct = "Directo", hybrid = "Híbrido", persistence_daily = "Persistencia diaria", persistence_weekly = "Persistencia semanal"], [reference], [reference]), type text),
+				    SigLabel = Table.AddColumn(RefLabel, "significant_label", each if [significant] then "Sí" else "No", type text)
+				in
+				    SigLabel
+
+	annotation PBI_ResultType = Table

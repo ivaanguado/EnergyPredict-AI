@@ -1,22 +1,18 @@
 
-from pathlib import Path
 
 import joblib
 import pandas as pd
-
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.metrics import (
     mean_absolute_error,
     mean_absolute_percentage_error,
 )
 
+from energypredict.paths import PROJECT_ROOT
 from energypredict.training.multihorizon_dataset import (
     build_multihorizon_dataset,
     get_horizon_features,
 )
-
-
-PROJECT_ROOT = Path(__file__).resolve().parents[3]
 
 DATA_PATH = (
     PROJECT_ROOT
